@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Dataframe {
-    private List<String> noms_attributs = new ArrayList<>();
+    private final List<String> noms_attributs;
     private final List<Point> points = new ArrayList<>();
 
     public Dataframe(List<String> attr_names) {

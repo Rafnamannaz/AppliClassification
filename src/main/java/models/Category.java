@@ -1,7 +1,5 @@
 package models;
 
-import org.jetbrains.annotations.NotNull;
-
 import java.awt.Shape;
 import java.awt.Color;
 
