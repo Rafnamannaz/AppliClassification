@@ -1,21 +1,23 @@
 package models;
 
-public class RawPoint {
-    private Double[] values;
+import java.util.List;
 
-    public RawPoint(Double[] values) {
+public class RawPoint {
+    private double[] values;
+
+    public RawPoint(double[] values) {
         this.values = values;
     }
 
-    public Double[] getValues() {
+    public double[] getValues() {
         return values;
     }
 
-    public void replaceValues(Double[] values) {
+    public void replaceValues(double[] values) {
         this.values = values;
     }
 
-    public void updateValue(int col, Double newValue) {
+    public void updateValue(int col, double newValue) {
         this.values[col] = newValue;
     }
 }

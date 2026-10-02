@@ -22,24 +22,15 @@ public class Dataframe {
     /**
      * Ajouter des points qui appartiennent à la même catégorie
      */
-    public void createSameCatPoints(List<Double[]> rawPoints, Category cat) {
-        for (Double[] pos : rawPoints) {
-            this.points.add(new Point(cat, pos[0], pos[1]));
+    public void createSameCatPoints(List<double[]> datas, String cat) {
+        Category c_cat = new Category(); // TODO: terminer ctor Category
+        for (double[] data : datas) {
+            this.points.add(new Point(c_cat, data));
         }
     }
 
     public void enleverPoint(Point point) {
         this.points.remove(point);
-    }
-
-    public Point getPoint(Double x, Double y) {
-        for (Point p : this.points) {
-            Double[] v = p.getValues();
-            if (v[0].equals(y) && v[1].equals(y)) {
-                return p;
-            }
-        }
-        return null;
     }
 
     public int size() {

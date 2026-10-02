@@ -10,15 +10,14 @@ public class Dataloader {
 
     public Dataframe loadFile(File f) {
         List<String> lst_attr_n = new ArrayList<>();
+        // hashmap {cat: [...values]}
+        Map<String, List<double[]>> dataValues = new HashMap<>();
 
         String sep = ";";
 
         try (BufferedReader br = new BufferedReader(new FileReader(f.getAbsolutePath()))) {
             String line;
             int l_n = -1; // line number, -1 = start
-
-            // hashmap {cat: [...values]}
-            Map<String, List<Double[]>> values = new HashMap<>();
 
             while ((line = br.readLine()) != null) {
                 l_n++;
@@ -29,15 +28,18 @@ public class Dataloader {
 
                 // values of the line
                 String[] lVals = line.split(sep);
-                for (String v : lVals) {
-                    // TODO: vérif que ça marche
-                    List<Double[]> hash_lst = values.get(lVals[lVals.length-1]);
-                    Double[] getted_values = new Double[];
-                    for (String str_v : lVals) {
-                        hash_lst.add(Double.parseDouble(str_v));
-                    }
+                double[] getted_values = new double[lVals.length-1];
+                String category = lVals[lVals.length-1];
 
-                    // TODO : transformer le String[] en Double[]
+                // TODO: vérif que ça marche
+                for (int i = 0; i < lVals.length-1; i++) {
+                    getted_values[i] = Double.parseDouble(lVals[i]);
+                }
+
+                if (dataValues.containsKey(category)) {
+                    dataValues.get(category).add(getted_values);
+                } else {
+                    dataValues.put(category, new ArrayList<>(Collections.singleton(getted_values)));
                 }
 
             }
@@ -46,8 +48,11 @@ public class Dataloader {
             System.exit(1);
         }
 
+        Dataframe df = new Dataframe(lst_attr_n);
+        for (String key : dataValues.keySet()) {
+            df.createSameCatPoints(dataValues.get(key), key);
+        }
 
-
-        Dataframe df = new Dataframe()
+        return df;
     }
 }

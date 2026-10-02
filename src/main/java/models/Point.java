@@ -3,7 +3,7 @@ package models;
 public class Point extends RawPoint {
     private Category category;
 
-    public Point(Category cat, Double[] values) {
+    public Point(Category cat, double[] values) {
         super(values);
         this.category = cat;
     }
