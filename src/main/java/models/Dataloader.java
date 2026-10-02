@@ -10,7 +10,7 @@ public class Dataloader {
 
     public Dataframe loadFile(File f) {
         List<String> lst_attr_n = new ArrayList<>();
-        // hashmap {cat: [...values]}
+        // hashmap {cat: [[1.0, 20.2, 344.24...]...]}
         Map<String, List<double[]>> dataValues = new HashMap<>();
 
         String sep = ";";
@@ -45,6 +45,7 @@ public class Dataloader {
             }
         } catch (IOException e) {
             System.err.println("Error reading file.");
+            e.printStackTrace();
             System.exit(1);
         }
 
