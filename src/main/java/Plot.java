@@ -1,12 +1,14 @@
 import models.Dataframe;
-
+import models.Category;
 
 public class Plot {
-    private int x;
-    private int y;
+    private Category x;
+    private Category y;
 
     private Dataframe dataframe;
 
-    public Projection(int x, int y){}
+    public void Projection(Category x, Category y){
+       
+    }
 
 }

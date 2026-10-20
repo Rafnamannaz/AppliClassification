@@ -5,18 +5,24 @@ import java.util.List;
 
 public class Dataframe {
     private final List<String> noms_attributs;
+    private final List<Category> list_cat;
     private final List<Point> points = new ArrayList<>();
+    private final List<Point> points_ajouter = new ArrayList<>();
+    
 
     public Dataframe(List<String> attr_names) {
         this.noms_attributs = attr_names;
+        this.list_cat = null;
     }
 
     public void ajouterPoint(Point point) {
         this.points.add(point);
+        this.points_ajouter.add(point);
     }
 
     public void ajouterPoints(List<Point> points) {
         this.points.addAll(points);
+        this.points_ajouter.addAll(points);
     }
 
     /**
@@ -31,10 +37,11 @@ public class Dataframe {
 
     public void enleverPoint(Point point) {
         this.points.remove(point);
+        this.points_ajouter.remove(point);
     }
 
     public int size() {
-        return this.points.size();
+        return this.points.size() + this.points_ajouter.size();
     }
 
     public int nbAttributs() {
@@ -43,5 +50,9 @@ public class Dataframe {
 
     public void addNomAttr(String name) {
         this.noms_attributs.add(name);
+    }
+
+    public List<Point> getPoint_ajouter(){
+        return this.points_ajouter; 
     }
 }
