@@ -1,28 +1,29 @@
 package models;
 
 import javafx.scene.paint.Color;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import models.Category;
 
-// TODO faire le MVC notify machin ect 
+// TODO truc mvc
 public class Dataframe {
     private static final Color[] COULEURS = {
-        Color.RED, Color.BLUE, Color.GREEN, Color.ORANGE,
-        Color.PURPLE, Color.BROWN, Color.DEEPPINK, Color.TEAL
+            Color.RED, Color.BLUE, Color.GREEN, Color.ORANGE, Color.PURPLE,
+            Color.BROWN, Color.DEEPPINK, Color.TEAL, Color.GOLDENROD, Color.DARKGRAY
     };
-    private static final Forme[] FORMES = Forme.values();
 
     private final List<String> nomsAttributs;
     private final List<Category> listCat = new ArrayList<>();
-    private final List<Point> points = new ArrayList<>();         // point de bases dans csv
-    private final List<Point> pointsAjoutes = new ArrayList<>();  // ajouts utilisateur
+    private final List<Point> points = new ArrayList<>(); // jeu de référence (fichier)
+    private final List<Point> pointsAjoutes = new ArrayList<>(); // ajouts utilisateur
 
     public Dataframe(List<String> attrNames) {
         this.nomsAttributs = new ArrayList<>(attrNames);
     }
 
-    /** ajouter point connu (pour dataloader) */
+    /** Ajoute un point saisi par l'utilisateur (déjà classifié). */
     public void ajouterPoint(Point point) {
         verifierLongueur(point.getValues().length);
         enregistrerCategorie(point.getCategory());
@@ -30,11 +31,11 @@ public class Dataframe {
     }
 
     public void ajouterPoints(List<Point> pts) {
-        pts.forEach(p -> verifierLongueur(p.getValues().length)); 
+        pts.forEach(p -> verifierLongueur(p.getValues().length)); // tout valider avant d'ajouter
         pts.forEach(this::ajouterPoint);
     }
 
-    /** Ajoute points de même catégorie. */
+    /** Ajoute au jeu de référence des points de même catégorie. */
     public void createSameCatPoints(List<double[]> datas, String nomCat) {
         for (double[] d : datas) {
             verifierLongueur(d.length);
@@ -51,7 +52,7 @@ public class Dataframe {
         }
     }
 
-    /** Nombre total de points */
+    /** Nombre total de points (référence + ajoutés). */
     public int size() {
         return points.size() + pointsAjoutes.size();
     }
@@ -76,17 +77,14 @@ public class Dataframe {
         return Collections.unmodifiableList(pointsAjoutes);
     }
 
-    
     public Category getOrCreateCategory(String nom) {
         for (Category c : listCat) {
             if (c.getNom().equals(nom)) {
                 return c;
             }
         }
-        int i = listCat.size();
-        Category c = new Category(nom,
-                COULEURS[i % COULEURS.length],
-                FORMES[(i / COULEURS.length) % FORMES.length]);
+
+        Category c = new Category(nom, COULEURS[listCat.size() % COULEURS.length]);
         listCat.add(c);
         return c;
     }
@@ -100,7 +98,7 @@ public class Dataframe {
     private void verifierLongueur(int n) {
         if (n != nbAttributs()) {
             throw new IllegalArgumentException(
-                "Point à " + n + " valeurs, attendu : " + nbAttributs());
+                    "Point à " + n + " valeurs, attendu : " + nbAttributs());
         }
     }
 }
