@@ -8,10 +8,10 @@ public class RawPoint {
     }
 
     public double[] getValues() {
-        return values;
+        return this.values;
     }
 
-    public void replaceValues(double[] values) {
+    public void setValues(double[] values) {
         this.values = values;
     }
 

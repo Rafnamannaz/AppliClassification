@@ -8,12 +8,15 @@ import java.util.*;
 
 public class Dataloader {
 
-    public Dataframe loadFile(File f) {
+    public Dataframe loadFile(File f, String sep) {
+        if (sep == null || sep.isEmpty()) {
+            throw new IllegalArgumentException("Séparateur vide");
+        }
+        
         List<String> lst_attr_n = new ArrayList<>();
         // hashmap {cat: [[1.0, 20.2, 344.24...]...]}
         Map<String, List<double[]>> dataValues = new HashMap<>();
 
-        String sep = ";";
 
         try (BufferedReader br = new BufferedReader(new FileReader(f.getAbsolutePath()))) {
             String line;
