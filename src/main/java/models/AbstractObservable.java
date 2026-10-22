@@ -8,16 +8,22 @@ public abstract class AbstractObservable implements Observable {
 
     @Override
     public void ajouterObservateur(Observateur o) {
-        // TODO
+        if (o != null) {
+            if(!observateurs.contains(o)){
+                observateurs.add(o);
+            }
+        }
     }
 
     @Override
     public void retirerObservateur(Observateur o) {
-        // TODO
+        observateurs.remove(o);
     }
 
     @Override
     public void notifierObservateurs() {
-        // TODO
+        for (Observateur o : observateurs) {
+            o.actualiser(this);
+        }
     }
 }

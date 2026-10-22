@@ -7,8 +7,8 @@ import java.util.Collections;
 import java.util.List;
 import models.Category;
 
-// TODO truc mvc
-public class Dataframe {
+
+public class Dataframe extends AbstractObservable{
     private static final Color[] COULEURS = {
             Color.RED, Color.BLUE, Color.GREEN, Color.ORANGE, Color.PURPLE,
             Color.BROWN, Color.DEEPPINK, Color.TEAL, Color.GOLDENROD, Color.DARKGRAY
@@ -23,19 +23,21 @@ public class Dataframe {
         this.nomsAttributs = new ArrayList<>(attrNames);
     }
 
-    /** Ajoute un point saisi par l'utilisateur (déjà classifié). */
+    /** Ajoute un point saisi par l'utilisateur (déjà classifié) */
     public void ajouterPoint(Point point) {
         verifierLongueur(point.getValues().length);
         enregistrerCategorie(point.getCategory());
         pointsAjoutes.add(point);
+        notifierObservateurs();
     }
 
     public void ajouterPoints(List<Point> pts) {
-        pts.forEach(p -> verifierLongueur(p.getValues().length)); // tout valider avant d'ajouter
+        pts.forEach(p -> verifierLongueur(p.getValues().length)); 
         pts.forEach(this::ajouterPoint);
+        notifierObservateurs();
     }
 
-    /** Ajoute au jeu de référence des points de même catégorie. */
+    /** pour chargé données */
     public void createSameCatPoints(List<double[]> datas, String nomCat) {
         for (double[] d : datas) {
             verifierLongueur(d.length);
@@ -44,12 +46,14 @@ public class Dataframe {
         for (double[] d : datas) {
             points.add(new Point(cat, d));
         }
+        notifierObservateurs();
     }
 
     public void enleverPoint(Point point) {
         if (!points.remove(point)) {
             pointsAjoutes.remove(point);
         }
+        notifierObservateurs();
     }
 
     /** Nombre total de points (référence + ajoutés). */

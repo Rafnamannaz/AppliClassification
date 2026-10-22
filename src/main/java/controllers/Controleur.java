@@ -1,10 +1,6 @@
 package controllers;
 
-import models.Classifier;
-import models.Dataloader;
-import models.Plot;
-import models.Point;
-import models.Workspace;
+import models.*;
 
 import java.io.File;
 import java.io.IOException;
@@ -15,26 +11,47 @@ public class Controleur {
     private Dataloader loader;
 
     public Controleur(Workspace workspace, Classifier classifier, Dataloader loader) {
-        // TODO
+        this.workspace = workspace;
+        this.classifier = classifier;
+        this.loader = loader;
     }
+
 
     public void chargerFichier(File f, String sep) throws IOException {
-        // TODO
+        Dataframe df = loader.loadFile(f, sep);
+        workspace.remplacerDataframe(df);
     }
 
-    public void ajouterVue() {
-        // TODO
+    //pour check si df n'est pas vide plusieur fois 
+    private Dataframe currDataframe(){
+        Dataframe df = workspace.getDataframe();
+        if (df == null) {
+            throw new IllegalStateException("Aucun jeu de données chargé");
+        }
+        return df;
+    }
+
+    public void ajouterVue() {  
+        currDataframe(); 
+        workspace.ajouterPlot();
     }
 
     public void changerAxes(Plot plot, int x, int y) {
-        // TODO
+        plot.setAxes(x, y);
     }
 
     public void ajouterPoint(double[] values) {
-        // TODO
+        Dataframe df = currDataframe();
+        RawPoint brut = new RawPoint(values);
+        Category cat = classifier.classify(brut, df);
+        df.ajouterPoint(Point.fromEmptyPoint(cat, brut));
     }
 
     public void selectionnerPoint(Point point) {
-        // TODO
+        if (point == null) {
+            workspace.getSelection().effacer();
+        } else {
+            workspace.getSelection().selectionner(point);
+        }
     }
 }
