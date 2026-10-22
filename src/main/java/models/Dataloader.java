@@ -4,59 +4,85 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
 
 public class Dataloader {
 
-    public Dataframe loadFile(File f, String sep) {
+    /**
+     * Charge un CSV : dernière colonne = catégorie, les autres = attributs
+     */
+    public Dataframe loadFile(File f, String sep) throws IOException {
         if (sep == null || sep.isEmpty()) {
             throw new IllegalArgumentException("Séparateur vide");
         }
-        
-        List<String> lst_attr_n = new ArrayList<>();
-        // hashmap {cat: [[1.0, 20.2, 344.24...]...]}
-        Map<String, List<double[]>> dataValues = new HashMap<>();
 
+        Map<String, List<double[]>> parCategorie = new LinkedHashMap<>();
+        List<String> nomsAttributs = null;
+        int nbColonnes = 0;
 
-        try (BufferedReader br = new BufferedReader(new FileReader(f.getAbsolutePath()))) {
+        try (BufferedReader br = new BufferedReader(new FileReader(f))) {
             String line;
-            int l_n = -1; // line number, -1 = start
-
+            int numLigne = 0;
             while ((line = br.readLine()) != null) {
-                l_n++;
-                if (l_n == 0) {
-                    lst_attr_n.addAll(Arrays.asList(line.split(sep)));
+                numLigne++;
+                if (numLigne == 1) { 
+                    line = line.substring(1);
+                }
+                if (line.isBlank()) {
                     continue;
                 }
 
-                // values of the line
-                String[] lVals = line.split(sep);
-                double[] getted_values = new double[lVals.length-1];
-                String category = lVals[lVals.length-1];
+                String[] cells = line.split(sep, -1);
 
-                // TODO: vérif que ça marche
-                for (int i = 0; i < lVals.length-1; i++) {
-                    getted_values[i] = Double.parseDouble(lVals[i]);
+                if (nomsAttributs == null) { // première ligne -> en-tête
+                    if (cells.length < 2) {
+                        throw new IllegalArgumentException(
+                            "En-tête : au moins 2 colonnes attendues avec le séparateur  " + sep);
+                    }
+                    nbColonnes = cells.length;
+                    nomsAttributs = new ArrayList<>();
+                    for (int i = 0; i < nbColonnes - 1; i++) {
+                        nomsAttributs.add(cells[i].trim());
+                    }
+                    continue;
                 }
 
-                if (dataValues.containsKey(category)) {
-                    dataValues.get(category).add(getted_values);
-                } else {
-                    dataValues.put(category, new ArrayList<>(Collections.singleton(getted_values)));
+                if (cells.length != nbColonnes) {
+                    throw new IllegalArgumentException("Ligne " + numLigne + " : "
+                        + cells.length + " colonnes, attendu : " + nbColonnes);
                 }
 
+                double[] values = new double[nbColonnes - 1];
+                for (int i = 0; i < values.length; i++) {
+                    try {
+                        // Si chiffre a virgule pour changer les , -> . pour pouvoir les lires sans pb si sep = , 
+                        values[i] = Double.parseDouble(cells[i].trim().replace(',', '.')); 
+                    } catch (NumberFormatException e) {
+                        throw new IllegalArgumentException("Ligne " + numLigne + ", colonne "
+                            + nomsAttributs.get(i) + " : valeur non numérique  " + cells[i] + " ", e);
+                    }
+                }
+
+                String cat = cells[nbColonnes - 1].trim();
+                if (cat.isEmpty()) {
+                    throw new IllegalArgumentException("Ligne " + numLigne + " : catégorie vide");
+                }
+                parCategorie.computeIfAbsent(cat, k -> new ArrayList<>()).add(values);
             }
-        } catch (IOException e) {
-            System.err.println("Error reading file.");
-            e.printStackTrace();
-            System.exit(1);
         }
 
-        Dataframe df = new Dataframe(lst_attr_n);
-        for (String key : dataValues.keySet()) {
-            df.createSameCatPoints(dataValues.get(key), key);
+        if (nomsAttributs == null || parCategorie.isEmpty()) {
+            throw new IllegalArgumentException("Fichier sans données");
         }
 
+        Dataframe df = new Dataframe(nomsAttributs);
+        for (Map.Entry<String, List<double[]>> e : parCategorie.entrySet()) {
+            df.createSameCatPoints(e.getValue(), e.getKey());
+        }
         return df;
     }
 }

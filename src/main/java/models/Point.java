@@ -13,7 +13,7 @@ public class Point extends RawPoint {
     }
 
     public Category getCategory() {
-        return category;
+        return this.category;
     }
 
     public static Point fromEmptyPoint(Category cat, RawPoint rawPoint) {
