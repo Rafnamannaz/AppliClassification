@@ -1,4 +1,4 @@
-package vuesGen;
+package views;
 import javafx.stage.Stage;
 import java.io.File;
 import javafx.application.Application;
