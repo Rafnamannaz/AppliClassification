@@ -1,52 +1,149 @@
 package views;
-import javafx.stage.Stage;
-import java.io.File;
-import javafx.application.Application;
+
+import controllers.Controleur;
 import javafx.geometry.Insets;
-import javafx.scene.Scene;
+import javafx.geometry.Pos;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
-import javafx.scene.layout.GridPane;
-import javafx.scene.layout.Pane;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
+import models.Observable;
+import models.Observateur;
+import models.Plot;
+import models.Workspace;
 
-    public final class FenetrePrincipale extends Application{
+import java.io.File;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+
+public final class FenetrePrincipale extends BorderPane implements Observateur {
+
+    private enum Separateur {
+        VIRGULE(",", "Virgule ( , )"),
+        POINT_VIRGULE(";", "Point-virgule ( ; )"),
+        TABULATION("\t", "Tabulation");
+
+        private final String valeur;
+        private final String libelle;
+
+        Separateur(String valeur, String libelle) {
+            this.valeur = valeur;
+            this.libelle = libelle;
+        }
 
         @Override
-        public void start(final Stage stage) {
-            stage.setTitle("Fenetre Principale");
-            final FileChooser fileChooser = new FileChooser();
-            final Button openButton = new Button("Open a file...");
-            openButton.setOnAction(e -> {configureFileChooser(fileChooser);
-                        File file = fileChooser.showOpenDialog(stage);
-                        if (file != null) {
-                            openFile(file);
-                        }
-                    });
-            final GridPane inputGridPane = new GridPane();
-            GridPane.setConstraints(openButton, 0, 0);
-            inputGridPane.setHgap(6);
-            inputGridPane.setVgap(6);
-            inputGridPane.getChildren().addAll(openButton);
-            final Pane rootGroup = new VBox(12);
-            rootGroup.getChildren().addAll(inputGridPane);
-            rootGroup.setPadding(new Insets(12, 12, 12, 12));
-
-            stage.setScene(new Scene(rootGroup));
-            stage.show();
-        }
-
-        private static void configureFileChooser(final FileChooser fileChooser){
-            fileChooser.setTitle("View Files");
-            fileChooser.setInitialDirectory(
-                    new File(System.getProperty("user.home"))
-            );
-            fileChooser.getExtensionFilters().addAll(
-                    new FileChooser.ExtensionFilter("CSV", "*.csv")
-            );
-        }
-        private void openFile(File file) {
-                System.out.println(file.toString());
+        public String toString() {
+            return libelle;
         }
     }
 
+    private final Workspace workspace;
+    private final Controleur controleur;
+    private final List<PlotView> plotViews = new ArrayList<>();
+
+    private final FlowPane zoneVues = new FlowPane(12, 12);
+    private final ComboBox<Separateur> choixSeparateur = new ComboBox<>();
+    private final Button boutonAjouterVue = new Button("Ajouter une vue");
+    private final DetailPoint panneauDetail;
+    private final AjoutPoint formulaire;
+
+    public FenetrePrincipale(Workspace workspace, Controleur controleur) {
+        this.workspace = workspace;
+        this.controleur = controleur;
+        this.panneauDetail = new DetailPoint(workspace);
+        this.formulaire = new AjoutPoint(workspace, controleur);
+
+        construireInterface();
+        workspace.ajouterObservateur(this);
+        actualiser(workspace); 
+    }
+
+    @Override
+    public void actualiser(Observable source) {
+        reconstruireVues();
+        boolean charge = workspace.getDataframe() != null;
+        boutonAjouterVue.setDisable(!charge);
+        formulaire.setDisable(!charge);
+    }
+
+    private void construireInterface() {
+        Button boutonOuvrir = new Button("Ouvrir un fichier...");
+        boutonOuvrir.setOnAction(e -> choisirEtChargerFichier());
+
+        choixSeparateur.getItems().addAll(Separateur.values());
+        choixSeparateur.setValue(Separateur.VIRGULE);
+
+        boutonAjouterVue.setOnAction(e -> controleur.ajouterVue());
+
+        HBox barre = new HBox(12, boutonOuvrir, new Label("Séparateur :"),
+                choixSeparateur, boutonAjouterVue);
+        barre.setPadding(new Insets(12));
+        barre.setAlignment(Pos.CENTER_LEFT);
+
+        zoneVues.setPadding(new Insets(12));
+        ScrollPane defilement = new ScrollPane(zoneVues);
+        defilement.setFitToWidth(true);
+
+        VBox colonneDroite = new VBox(12, formulaire, panneauDetail);
+        colonneDroite.setPadding(new Insets(12));
+
+        setTop(barre);
+        setCenter(defilement);
+        setRight(colonneDroite);
+    }
+
+
+    private void reconstruireVues() {
+        for (PlotView vue : plotViews) {
+            vue.detacher();
+        }
+        plotViews.clear();
+        zoneVues.getChildren().clear();
+
+        for (Plot plot : workspace.getPlots()) {
+            PlotView vue = new PlotView(plot, workspace.getSelection(), controleur);
+            plotViews.add(vue);
+            zoneVues.getChildren().add(vue);
+        }
+    }
+
+    private void choisirEtChargerFichier() {
+        FileChooser fileChooser = new FileChooser();
+        configureFileChooser(fileChooser);
+        File file = fileChooser.showOpenDialog(getScene().getWindow());
+        if (file == null) {
+            return;
+        }
+        try {
+            controleur.chargerFichier(file, choixSeparateur.getValue().valeur);
+        } catch (IOException | IllegalArgumentException e) {
+            String detail = e.getMessage() != null ? e.getMessage() : e.toString();
+            afficherErreur("Impossible de charger « " + file.getName() + " »", detail);
+        }
+    }
+
+    private static void configureFileChooser(final FileChooser fileChooser) {
+        fileChooser.setTitle("View Files");
+        fileChooser.setInitialDirectory(
+                new File(System.getProperty("user.home"))
+        );
+        fileChooser.getExtensionFilters().addAll(
+                new FileChooser.ExtensionFilter("CSV", "*.csv")
+        );
+    }
+
+    private void afficherErreur(String titre, String message) {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("Erreur");
+        alert.setHeaderText(titre);
+        alert.setContentText(message);
+        alert.showAndWait();
+    }
+}
