@@ -17,21 +17,14 @@ import javafx.stage.FileChooser;
         @Override
         public void start(final Stage stage) {
             stage.setTitle("Fenetre Principale");
-
             final FileChooser fileChooser = new FileChooser();
             final Button openButton = new Button("Open a file...");
-            openButton.setOnAction(
-                    new EventHandler<ActionEvent>() {
-                        @Override
-                        public void handle(final ActionEvent e) {
-                            configureFileChooser(fileChooser);
-                            File file = fileChooser.showOpenDialog(stage);
-                            if (file != null) {
-                                openFile(file);
-                            }
+            openButton.setOnAction(e -> {configureFileChooser(fileChooser);
+                        File file = fileChooser.showOpenDialog(stage);
+                        if (file != null) {
+                            openFile(file);
                         }
                     });
-
             final GridPane inputGridPane = new GridPane();
             GridPane.setConstraints(openButton, 0, 0);
             inputGridPane.setHgap(6);
@@ -54,10 +47,6 @@ import javafx.stage.FileChooser;
                     new FileChooser.ExtensionFilter("CSV", "*.csv")
             );
         }
-        public static void main(String[] args) {
-            Application.launch(args);
-        }
-
         private void openFile(File file) {
                 System.out.println(file.toString());
         }
