@@ -7,7 +7,7 @@ import javafx.stage.Stage;
 import models.Dataloader;
 import models.RandomClassifier;
 import models.Workspace;
-import views.Interface;
+import views.FenetrePrincipale;
 
 
 public class Main extends Application {
@@ -16,14 +16,14 @@ public class Main extends Application {
     public void start(Stage stage) {
         Workspace workspace = new Workspace();
         Controleur controleur = new Controleur(workspace, new RandomClassifier(), new Dataloader());
-        Interface racine = new Interface(workspace, controleur);
+        FenetrePrincipale racine = new FenetrePrincipale(workspace, controleur);
 
         stage.setTitle("SAÉ 3.02 Classification");
         stage.setScene(new Scene(racine, 1000, 700));
         stage.show();
     }
 
-    public static void main(String[] args) {
+    public static void main(String[] args){
         launch(args);
     }
 }

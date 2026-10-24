@@ -1,28 +1,63 @@
 package models;
 
+
 public class Plot extends AbstractObservable {
     private int xIndex;
     private int yIndex;
-    private Dataframe dataframe;
+    private final Dataframe dataframe;
 
-    /** les deux premières colonnes (0 et 1) ? */
     public Plot(Dataframe dataframe) {
-        // TODO
+        if (dataframe.nbAttributs() < 2) {
+            throw new IllegalArgumentException(
+                "Au moins 2 attributs sont nécessaires pour un nuage de points");
+        }
+        this.dataframe = dataframe;
+        this.xIndex = 0;
+        this.yIndex = 1;
     }
 
+    /** 
+     * @param x
+     * @param y
+     */
     public void setAxes(int x, int y) {
-        // TODO
+        verifierIndice(x);
+        verifierIndice(y);
+        if (x == xIndex && y == yIndex) {
+            return;
+        }
+        xIndex = x;
+        yIndex = y;
+        notifierObservateurs();
     }
 
+    /** 
+     * @return int
+     */
     public int getXIndex() {
-        throw new UnsupportedOperationException("TODO");
+        return xIndex;
     }
 
+    /** 
+     * @return int
+     */
     public int getYIndex() {
-        throw new UnsupportedOperationException("TODO");
+        return yIndex;
     }
 
+    /** 
+     * @return Dataframe
+     */
     public Dataframe getDataframe() {
-        throw new UnsupportedOperationException("TODO");
+        return dataframe;
+    }
+
+    /** 
+     * @param i
+     */
+    private void verifierIndice(int i) {
+        if (i < 0 || i >= dataframe.nbAttributs()) {
+            throw new IllegalArgumentException("Attribut inexistant : " + i);
+        }
     }
 }

@@ -6,6 +6,9 @@ import java.util.List;
 public abstract class AbstractObservable implements Observable {
     private final List<Observateur> observateurs = new ArrayList<>();
 
+    /**
+     * @param o
+     */
     @Override
     public void ajouterObservateur(Observateur o) {
         if (o != null) {
@@ -15,6 +18,9 @@ public abstract class AbstractObservable implements Observable {
         }
     }
 
+    /** 
+     * @param o
+     */
     @Override
     public void retirerObservateur(Observateur o) {
         observateurs.remove(o);
