@@ -1,29 +1,12 @@
 package app;
 
-import controllers.Controleur;
 import javafx.application.Application;
-import javafx.scene.Scene;
-import javafx.stage.Stage;
-import models.Dataloader;
-import models.RandomClassifier;
-import models.Workspace;
-import views.FenetrePrincipale;
 
 
-public class Main extends Application {
+// cest l'entrée hors de la sous-classe d'Application, c'est pour que JavaFX démarre depuis le classpath
+public class Main {
 
-    @Override
-    public void start(Stage stage) {
-        Workspace workspace = new Workspace();
-        Controleur controleur = new Controleur(workspace, new RandomClassifier(), new Dataloader());
-        FenetrePrincipale racine = new FenetrePrincipale(workspace, controleur);
-
-        stage.setTitle("SAÉ 3.02 Classification");
-        stage.setScene(new Scene(racine, 1000, 700));
-        stage.show();
-    }
-
-    public static void main(String[] args){
-        launch(args);
+    public static void main(String[] args) {
+        Application.launch(App.class, args);
     }
 }

@@ -4,6 +4,7 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -24,12 +25,13 @@ public class Dataloader {
         List<String> nomsAttributs = null;
         int nbColonnes = 0;
 
-        try (BufferedReader br = new BufferedReader(new FileReader(f))) {
+        try (BufferedReader br = new BufferedReader(new FileReader(f, StandardCharsets.UTF_8))) {
             String line;
             int numLigne = 0;
             while ((line = br.readLine()) != null) {
                 numLigne++;
-                if (numLigne == 1) { 
+                // retire le BOM UTF-8 seulement s'il est présent
+                if (numLigne == 1 && !line.isEmpty() && line.charAt(0) == 0xFEFF) {
                     line = line.substring(1);
                 }
                 if (line.isBlank()) {

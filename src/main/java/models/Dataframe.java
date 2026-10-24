@@ -34,7 +34,7 @@ public class Dataframe extends AbstractObservable {
      * @param pts
      */
     public void ajouterPoints(List<Point> pts) {
-        pts.forEach(p -> verifierLongueur(p.getValues().length)); 
+        pts.forEach(p -> verifierValeurs(p.getValues()));
         pts.forEach(this::ajouterSansNotifier);
         notifierObservateurs();
     }
@@ -46,7 +46,7 @@ public class Dataframe extends AbstractObservable {
     //pour data loader
     public void createSameCatPoints(List<double[]> datas, String nomCat) {
         for (double[] d : datas) {
-            verifierLongueur(d.length);
+            verifierValeurs(d);
         }
         Category cat = getOrCreateCategory(nomCat);
         for (double[] d : datas) {
@@ -124,7 +124,7 @@ public class Dataframe extends AbstractObservable {
      * @param point
      */
     private void ajouterSansNotifier(Point point) {
-        verifierLongueur(point.getValues().length);
+        verifierValeurs(point.getValues());
         enregistrerCategorie(point.getCategory());
         pointsAjoutes.add(point);
     }
@@ -138,7 +138,20 @@ public class Dataframe extends AbstractObservable {
         }
     }
 
-    /** 
+    /**
+     * @param values
+     */
+    private void verifierValeurs(double[] values) {
+        verifierLongueur(values.length);
+        for (double v : values) {
+            // un NaN ou  valeur infinie pourrait casser l'échelle du nuage de points
+            if (!Double.isFinite(v)) {
+                throw new IllegalArgumentException("Valeur non finie : " + v);
+            }
+        }
+    }
+
+    /**
      * @param n
      */
     private void verifierLongueur(int n) {
