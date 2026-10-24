@@ -15,6 +15,11 @@ public class RandomClassifier implements Classifier {
         this.random = random;
     }
 
+    /** 
+     * @param point
+     * @param dataframe
+     * @return Category
+     */
     @Override
     public Category classify(RawPoint point, Dataframe dataframe) {
         List<Category> categories = dataframe.getCategories();

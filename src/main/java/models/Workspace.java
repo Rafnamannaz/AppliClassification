@@ -11,6 +11,9 @@ public class Workspace extends AbstractObservable {
     private final Selection selection = new Selection();
 
    
+    /** 
+     * @param df
+     */
     public void remplacerDataframe(Dataframe df) {
         Objects.requireNonNull(df);
         Plot premier = new Plot(df);   
@@ -21,6 +24,9 @@ public class Workspace extends AbstractObservable {
         notifierObservateurs();       
     }
 
+    /** 
+     * @return Plot
+     */
     public Plot ajouterPlot() {
         if (dataframe == null) {
             throw new IllegalStateException("Aucun jeu de données chargé");
@@ -32,14 +38,23 @@ public class Workspace extends AbstractObservable {
     }
 
 
+    /** 
+     * @return Dataframe
+     */
     public Dataframe getDataframe() {
         return dataframe;
     }
 
+    /** 
+     * @return List<Plot>
+     */
     public List<Plot> getPlots() {
         return Collections.unmodifiableList(plots);
     }
 
+    /** 
+     * @return Selection
+     */
     public Selection getSelection() {
         return selection;
     }

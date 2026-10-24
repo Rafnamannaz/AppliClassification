@@ -1,10 +1,10 @@
 package models;
 
-import javafx.scene.paint.Color;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+
+import javafx.scene.paint.Color;
 
 public class Dataframe extends AbstractObservable {
     private static final Color[] COULEURS = {
@@ -22,17 +22,27 @@ public class Dataframe extends AbstractObservable {
     }
 
     
+    /** 
+     * @param point
+     */
     public void ajouterPoint(Point point) {
         ajouterSansNotifier(point);
         notifierObservateurs();
     }
 
+    /** 
+     * @param pts
+     */
     public void ajouterPoints(List<Point> pts) {
         pts.forEach(p -> verifierLongueur(p.getValues().length)); 
         pts.forEach(this::ajouterSansNotifier);
         notifierObservateurs();
     }
 
+    /** 
+     * @param datas
+     * @param nomCat
+     */
     //pour data loader
     public void createSameCatPoints(List<double[]> datas, String nomCat) {
         for (double[] d : datas) {
@@ -45,6 +55,9 @@ public class Dataframe extends AbstractObservable {
         notifierObservateurs();
     }
 
+    /** 
+     * @param point
+     */
     public void enleverPoint(Point point) {
         boolean enleve = points.remove(point) || pointsAjoutes.remove(point);
         if (enleve) {
@@ -57,26 +70,45 @@ public class Dataframe extends AbstractObservable {
         return points.size() + pointsAjoutes.size();
     }
 
+    /** 
+     * @return int
+     */
     public int nbAttributs() {
         return nomsAttributs.size();
     }
 
+    /** 
+     * @return List<String>
+     */
     public List<String> getNomsAttributs() {
         return Collections.unmodifiableList(nomsAttributs);
     }
 
+    /** 
+     * @return List<Category>
+     */
     public List<Category> getCategories() {
         return Collections.unmodifiableList(listCat);
     }
 
+    /** 
+     * @return List<Point>
+     */
     public List<Point> getPoints() {
         return Collections.unmodifiableList(points);
     }
 
+    /** 
+     * @return List<Point>
+     */
     public List<Point> getPointsAjoutes() {
         return Collections.unmodifiableList(pointsAjoutes);
     }
 
+    /** 
+     * @param nom
+     * @return Category
+     */
     public Category getOrCreateCategory(String nom) {
         for (Category c : listCat) {
             if (c.getNom().equals(nom)) {
@@ -88,18 +120,27 @@ public class Dataframe extends AbstractObservable {
         return c;
     }
 
+    /** 
+     * @param point
+     */
     private void ajouterSansNotifier(Point point) {
         verifierLongueur(point.getValues().length);
         enregistrerCategorie(point.getCategory());
         pointsAjoutes.add(point);
     }
 
+    /** 
+     * @param cat
+     */
     private void enregistrerCategorie(Category cat) {
         if (cat != null && !listCat.contains(cat)) {
             listCat.add(cat);
         }
     }
 
+    /** 
+     * @param n
+     */
     private void verifierLongueur(int n) {
         if (n != nbAttributs()) {
             throw new IllegalArgumentException(

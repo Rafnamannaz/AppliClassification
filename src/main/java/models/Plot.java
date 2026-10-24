@@ -16,6 +16,10 @@ public class Plot extends AbstractObservable {
         this.yIndex = 1;
     }
 
+    /** 
+     * @param x
+     * @param y
+     */
     public void setAxes(int x, int y) {
         verifierIndice(x);
         verifierIndice(y);
@@ -27,18 +31,30 @@ public class Plot extends AbstractObservable {
         notifierObservateurs();
     }
 
+    /** 
+     * @return int
+     */
     public int getXIndex() {
         return xIndex;
     }
 
+    /** 
+     * @return int
+     */
     public int getYIndex() {
         return yIndex;
     }
 
+    /** 
+     * @return Dataframe
+     */
     public Dataframe getDataframe() {
         return dataframe;
     }
 
+    /** 
+     * @param i
+     */
     private void verifierIndice(int i) {
         if (i < 0 || i >= dataframe.nbAttributs()) {
             throw new IllegalArgumentException("Attribut inexistant : " + i);

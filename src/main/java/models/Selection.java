@@ -4,6 +4,9 @@ package models;
 public class Selection extends AbstractObservable {
     private Point point;
 
+    /** 
+     * @param p
+     */
     public void selectionner(Point p) {
         if (p == point) {
             return;
@@ -16,6 +19,9 @@ public class Selection extends AbstractObservable {
         selectionner(null);
     }
 
+    /** 
+     * @return Point
+     */
     public Point getPoint() {
         return point;
     }
