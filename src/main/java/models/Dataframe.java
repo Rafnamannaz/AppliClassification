@@ -5,39 +5,35 @@ import javafx.scene.paint.Color;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import models.Category;
 
-
-public class Dataframe extends AbstractObservable{
+public class Dataframe extends AbstractObservable {
     private static final Color[] COULEURS = {
-            Color.RED, Color.BLUE, Color.GREEN, Color.ORANGE, Color.PURPLE,
-            Color.BROWN, Color.DEEPPINK, Color.TEAL, Color.GOLDENROD, Color.DARKGRAY
+        Color.RED, Color.BLUE, Color.GREEN, Color.ORANGE, Color.PURPLE,
+        Color.BROWN, Color.DEEPPINK, Color.TEAL, Color.GOLDENROD, Color.DARKGRAY
     };
 
     private final List<String> nomsAttributs;
     private final List<Category> listCat = new ArrayList<>();
-    private final List<Point> points = new ArrayList<>(); // jeu de référence (fichier)
-    private final List<Point> pointsAjoutes = new ArrayList<>(); // ajouts utilisateur
+    private final List<Point> points = new ArrayList<>();         // jeu de référence dans un fichié
+    private final List<Point> pointsAjoutes = new ArrayList<>();  // ajouts utilisateur
 
     public Dataframe(List<String> attrNames) {
         this.nomsAttributs = new ArrayList<>(attrNames);
     }
 
-    /** Ajoute un point saisi par l'utilisateur (déjà classifié) */
+    
     public void ajouterPoint(Point point) {
-        verifierLongueur(point.getValues().length);
-        enregistrerCategorie(point.getCategory());
-        pointsAjoutes.add(point);
+        ajouterSansNotifier(point);
         notifierObservateurs();
     }
 
     public void ajouterPoints(List<Point> pts) {
         pts.forEach(p -> verifierLongueur(p.getValues().length)); 
-        pts.forEach(this::ajouterPoint);
+        pts.forEach(this::ajouterSansNotifier);
         notifierObservateurs();
     }
 
-    /** pour chargé données */
+    //pour data loader
     public void createSameCatPoints(List<double[]> datas, String nomCat) {
         for (double[] d : datas) {
             verifierLongueur(d.length);
@@ -50,13 +46,13 @@ public class Dataframe extends AbstractObservable{
     }
 
     public void enleverPoint(Point point) {
-        if (!points.remove(point)) {
-            pointsAjoutes.remove(point);
+        boolean enleve = points.remove(point) || pointsAjoutes.remove(point);
+        if (enleve) {
+            notifierObservateurs();
         }
-        notifierObservateurs();
     }
 
-    /** Nombre total de points (référence + ajoutés). */
+    /** Nombre total de points (référence + ajoutés) */
     public int size() {
         return points.size() + pointsAjoutes.size();
     }
@@ -87,10 +83,15 @@ public class Dataframe extends AbstractObservable{
                 return c;
             }
         }
-
         Category c = new Category(nom, COULEURS[listCat.size() % COULEURS.length]);
         listCat.add(c);
         return c;
+    }
+
+    private void ajouterSansNotifier(Point point) {
+        verifierLongueur(point.getValues().length);
+        enregistrerCategorie(point.getCategory());
+        pointsAjoutes.add(point);
     }
 
     private void enregistrerCategorie(Category cat) {
@@ -102,7 +103,7 @@ public class Dataframe extends AbstractObservable{
     private void verifierLongueur(int n) {
         if (n != nbAttributs()) {
             throw new IllegalArgumentException(
-                    "Point à " + n + " valeurs, attendu : " + nbAttributs());
+                "Point à " + n + " valeurs, attendu : " + nbAttributs());
         }
     }
 }

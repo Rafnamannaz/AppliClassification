@@ -1,18 +1,22 @@
 package models;
 
-/** point actuellement sélectionné pour check les détails du points */
+/** Point actuellement sélectionné (null si aucun). */
 public class Selection extends AbstractObservable {
     private Point point;
 
     public void selectionner(Point p) {
-        // TODO
+        if (p == point) {
+            return;
+        }
+        point = p;
+        notifierObservateurs();
     }
 
     public void effacer() {
-        // TODO
+        selectionner(null);
     }
 
     public Point getPoint() {
-        throw new UnsupportedOperationException("TODO");
+        return point;
     }
 }

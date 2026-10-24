@@ -3,4 +3,6 @@
 ## Outil de chargement,d'afficage et classification d'un ensemble de données
 
 ## Membres de projet
-BLANC Thomas, DENUT Alexis, CAPPELLE Antoine, SNACKE Merlin
+BLANC Thomas, DENUT Alexis, CAPPELLE Antoine
+
+## 
