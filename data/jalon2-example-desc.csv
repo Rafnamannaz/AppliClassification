@@ -1,0 +1,6 @@
+A,numérique
+B,numérique
+C,numérique
+Size,ordinal(XS;S;M;L;XL;XXL)
+Color,ignoré
+Open,ordinal(true;false)
