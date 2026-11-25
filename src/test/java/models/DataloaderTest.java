@@ -11,8 +11,8 @@ import java.util.Arrays;
 
 
 
-public class TestChargement {
-
+public class DataloaderTest {
+    // réecire le test propre avec Junit
     public static void main(String[] args) throws IOException {
         File f = new File(args.length > 0 ? args[0] : "data/jalon1.csv");
         String sep = args.length > 1 ? args[1] : ",";
