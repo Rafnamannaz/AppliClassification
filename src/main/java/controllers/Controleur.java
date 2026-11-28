@@ -47,6 +47,10 @@ public class Controleur {
         df.ajouterPoint(Point.fromEmptyPoint(cat, brut));
     }
 
+    public void reclassifierPointsAjoutes() {
+        currDataframe().reclassifierPointsAjoutes(classifier);
+    }
+
     public void selectionnerPoint(Point point) {
         if (point == null) {
             workspace.getSelection().effacer();

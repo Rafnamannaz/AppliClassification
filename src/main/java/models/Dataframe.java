@@ -39,7 +39,19 @@ public class Dataframe extends AbstractObservable {
         notifierObservateurs();
     }
 
-    /** 
+    /**
+     * Reclassifie tous les points ajoutés, pas toucher au points d'origien
+     * @param classifier
+     */
+    public void reclassifierPointsAjoutes(Classifier classifier) {
+        for (Point p : pointsAjoutes) {
+            p.setCategory(classifier.classify(p, this));
+            enregistrerCategorie(p.getCategory());
+        }
+        notifierObservateurs();
+    }
+
+    /**
      * @param datas
      * @param nomCat
      */

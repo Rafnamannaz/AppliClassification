@@ -51,6 +51,7 @@ public final class FenetrePrincipale extends BorderPane implements Observateur {
     private final FlowPane zoneVues = new FlowPane(12, 12);
     private final ComboBox<Separateur> choixSeparateur = new ComboBox<>();
     private final Button boutonAjouterVue = new Button("Ajouter une vue");
+    private final Button boutonReclassifier = new Button("Reclassifier les points ajoutés");
     private final DetailPoint panneauDetail;
     private final AjoutPoint formulaire;
 
@@ -70,6 +71,7 @@ public final class FenetrePrincipale extends BorderPane implements Observateur {
         reconstruireVues();
         boolean charge = workspace.getDataframe() != null;
         boutonAjouterVue.setDisable(!charge);
+        boutonReclassifier.setDisable(!charge);
         formulaire.setDisable(!charge);
     }
 
@@ -81,9 +83,10 @@ public final class FenetrePrincipale extends BorderPane implements Observateur {
         choixSeparateur.setValue(Separateur.VIRGULE);
 
         boutonAjouterVue.setOnAction(e -> controleur.ajouterVue());
+        boutonReclassifier.setOnAction(e -> controleur.reclassifierPointsAjoutes());
 
         HBox barre = new HBox(12, boutonOuvrir, new Label("Séparateur :"),
-                choixSeparateur, boutonAjouterVue);
+                choixSeparateur, boutonAjouterVue, boutonReclassifier);
         barre.setPadding(new Insets(12));
         barre.setAlignment(Pos.CENTER_LEFT);
 

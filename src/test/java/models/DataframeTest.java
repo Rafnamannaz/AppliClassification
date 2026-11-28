@@ -282,4 +282,20 @@ class DataframeTest {
 
         assertNotEquals(df.getOrCreateCategory("x").getCouleur(), df.getOrCreateCategory("y").getCouleur());
     }
+
+    @Test
+    void reclassifierChangeLesPointsAjoutesSeulementEtNotifie() {
+        Dataframe df = Outils.dataframe("a");
+        Outils.ref(df, "ref", 1);
+        Category autre = df.getOrCreateCategory("autre");
+        Point ajoute = Outils.point(df.getOrCreateCategory("ref"), 2);
+        df.ajouterPoint(ajoute);
+        AtomicInteger n = Outils.compter(df);
+
+        df.reclassifierPointsAjoutes((p, d) -> autre);
+
+        assertSame(autre, ajoute.getCategory());
+        assertEquals("ref", df.getPoints().get(0).getCategory().getNom());
+        assertEquals(1, n.get());
+    }
 }
