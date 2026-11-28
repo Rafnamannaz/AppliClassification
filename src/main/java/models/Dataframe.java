@@ -40,7 +40,7 @@ public class Dataframe extends AbstractObservable {
     }
 
     /**
-     * Reclassifie tous les points ajoutés, pas toucher au points d'origien
+     * Reclassifie tous les points ajoutés, pas toucher au points d'origine
      * @param classifier
      */
     public void reclassifierPointsAjoutes(Classifier classifier) {
