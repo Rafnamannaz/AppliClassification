@@ -55,6 +55,10 @@ public class Controleur {
         df.ajouterPoint(Point.fromEmptyPoint(cat, brut));
     }
 
+    public void exporterPointsAjoutes(File f, String sep) throws IOException {
+        ExportResultats.exporterPointsAjoutes(currDataframe(), f, sep);
+    }
+
     public void reclassifierPointsAjoutes() {
         currDataframe().reclassifierPointsAjoutes(classifier);
     }

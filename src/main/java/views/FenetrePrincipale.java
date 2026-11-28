@@ -52,6 +52,7 @@ public final class FenetrePrincipale extends BorderPane implements Observateur {
     private final ComboBox<Separateur> choixSeparateur = new ComboBox<>();
     private final Button boutonAjouterVue = new Button("Ajouter une vue");
     private final Button boutonReclassifier = new Button("Reclassifier les points ajoutés");
+    private final Button boutonExporter = new Button("Exporter les points ajoutés...");
     private final DetailPoint panneauDetail;
     private final AjoutPoint formulaire;
 
@@ -72,6 +73,7 @@ public final class FenetrePrincipale extends BorderPane implements Observateur {
         boolean charge = workspace.getDataframe() != null;
         boutonAjouterVue.setDisable(!charge);
         boutonReclassifier.setDisable(!charge);
+        boutonExporter.setDisable(!charge);
         formulaire.setDisable(!charge);
     }
 
@@ -84,9 +86,10 @@ public final class FenetrePrincipale extends BorderPane implements Observateur {
 
         boutonAjouterVue.setOnAction(e -> controleur.ajouterVue());
         boutonReclassifier.setOnAction(e -> controleur.reclassifierPointsAjoutes());
+        boutonExporter.setOnAction(e -> choisirEtExporter());
 
         HBox barre = new HBox(12, boutonOuvrir, new Label("Séparateur :"),
-                choixSeparateur, boutonAjouterVue, boutonReclassifier);
+                choixSeparateur, boutonAjouterVue, boutonReclassifier, boutonExporter);
         barre.setPadding(new Insets(12));
         barre.setAlignment(Pos.CENTER_LEFT);
 
@@ -128,6 +131,23 @@ public final class FenetrePrincipale extends BorderPane implements Observateur {
         } catch (IOException | IllegalArgumentException e) {
             String detail = e.getMessage() != null ? e.getMessage() : e.toString();
             afficherErreur("Impossible de charger « " + file.getName() + " »", detail);
+        }
+    }
+
+    private void choisirEtExporter() {
+        FileChooser fileChooser = new FileChooser();
+        configureFileChooser(fileChooser);
+        fileChooser.setTitle("Exporter les points ajoutés");
+        fileChooser.setInitialFileName("points-ajoutes.csv");
+        File file = fileChooser.showSaveDialog(getScene().getWindow());
+        if (file == null) {
+            return;
+        }
+        try {
+            // même séparateur que celui choisi pour charger, pour pouvoir recharger le fichier
+            controleur.exporterPointsAjoutes(file, choixSeparateur.getValue().valeur);
+        } catch (IOException | IllegalStateException e) {
+            afficherErreur("Impossible d'exporter vers « " + file.getName() + " »", e.getMessage());
         }
     }
 

@@ -21,6 +21,8 @@ import models.Workspace;
 /** Réglages du k-NN (k, distance, normalisation) (chaque changement reclassifie les points ajoutés) */
 public class ParametresKnn extends VBox implements Observateur {
     private final Label resultat = new Label();
+    private final Button boutonUtiliserK = new Button();
+    private final Spinner<Integer> choixK;
 
     public ParametresKnn(Workspace workspace, Controleur controleur) {
         super(8);
@@ -29,7 +31,7 @@ public class ParametresKnn extends VBox implements Observateur {
         Label titre = new Label("Classification k-NN");
         titre.setStyle("-fx-font-weight: bold;");
 
-        Spinner<Integer> choixK = new Spinner<>(1, 100, knn.getK());
+        choixK = new Spinner<>(1, 100, knn.getK());
         choixK.setPrefWidth(80);
 
         ComboBox<Distance> choixDistance = new ComboBox<>();
@@ -45,7 +47,7 @@ public class ParametresKnn extends VBox implements Observateur {
 
         Runnable appliquer = () -> {
             controleur.changerKnn(choixK.getValue(), choixDistance.getValue(), normaliser.isSelected());
-            resultat.setText(""); // l'ancien résultat ne correspond plus aux réglages
+            effacerResultat(); // l'ancien résultat ne correspond plus aux réglages
         };
         choixK.valueProperty().addListener((obs, ancien, k) -> appliquer.run());
         choixDistance.setOnAction(e -> appliquer.run());
@@ -64,14 +66,21 @@ public class ParametresKnn extends VBox implements Observateur {
         resultat.setMaxWidth(250);
 
         setPadding(new Insets(8));
-        getChildren().addAll(titre, grille, boutonRobustesse, resultat);
+        getChildren().addAll(titre, grille, boutonRobustesse, resultat, boutonUtiliserK);
+        effacerResultat();
         workspace.ajouterObservateur(this);
     }
 
     // nouveau fichier chargé : l'ancien résultat ne vaut plus
     @Override
     public void actualiser(Observable source) {
+        effacerResultat();
+    }
+
+    private void effacerResultat() {
         resultat.setText("");
+        boutonUtiliserK.setVisible(false);
+        boutonUtiliserK.setManaged(false);
     }
 
     private void calculerRobustesse(Controleur controleur, int k) {
@@ -80,7 +89,13 @@ public class ParametresKnn extends VBox implements Observateur {
             resultat.setStyle("");
             resultat.setText("Robustesse avec k = " + k + " : " + pourcent(controleur.robustesse())
                 + "\nMeilleur k : " + meilleur.getK() + " (" + pourcent(meilleur.getPrecision()) + ")");
+            // le spinner déclenche changerKnn, donc la reclassification
+            boutonUtiliserK.setText("Utiliser k = " + meilleur.getK());
+            boutonUtiliserK.setOnAction(e -> choixK.getValueFactory().setValue(meilleur.getK()));
+            boutonUtiliserK.setVisible(meilleur.getK() != k);
+            boutonUtiliserK.setManaged(meilleur.getK() != k);
         } catch (IllegalArgumentException | IllegalStateException ex) {
+            effacerResultat();
             resultat.setStyle("-fx-text-fill: red;");
             resultat.setText(ex.getMessage());
         }

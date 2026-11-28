@@ -32,7 +32,9 @@ Jalon 2 :
 - Numérisation des données : une valeur ordinale devient son rang, les colonnes ignorées sont exclues des distances - implémenté - Thomas
 - Affichage des valeurs réelles d'un point (XS, yellow... et colonnes ignorées comprises) - implémenté - Thomas
 - Ajout d'un point avec ses valeurs réelles (une valeur ordinale se saisit en texte, la liste des valeurs possibles est rappelée dans le champ ; les colonnes ignorées sont facultatives) - implémenté - Thomas
-- Calcul et affichage de la robustesse (bouton "Calculer la robustesse" du panneau k-NN : pourcentage pour les réglages choisis et meilleur k entre 1 et 100) - implémenté - Thomas
+- Calcul et affichage de la robustesse (bouton "Calculer la robustesse" du panneau k-NN : pourcentage pour les réglages choisis et meilleur k entre 1 et 100, avec un bouton pour l'appliquer) - implémenté - Thomas
+- Extension "externalisation des résultats" : bouton "Exporter les points ajoutés..." qui écrit les points ajoutés (valeurs réelles et catégorie estimée) dans un CSV, avec le séparateur choisi, rechargeable par l'application (classe ExportResultats) - implémenté - Thomas
+- Extension "axes en valeurs réelles" : les axes affichent les vraies valeurs des colonnes numériques, pas [0, 1] ; une colonne ordinale affiche son rang - implémenté
 - Scénario console de robustesse (classe Robustesse) - implémenté - Thomas
 
 ### UML Jalon 1 
@@ -44,24 +46,295 @@ L'application suit le design pattern MVC (modèle vue contrôleur) imposé par l
 - Les autres classes du modèle : Dataloader (lecture du CSV), Dataframe (attributs, catégories, points de référence et points ajoutés), Category (nom et couleur), RawPoint (valeurs sans catégorie) et Point (RawPoint avec une catégorie), Plot (axes choisis pour une vue), Selection (point sélectionné), Workspace (jeu de données courant, ses vues et la sélection).
 - Le package `controllers` contient Controleur, le seul point d'entrée des vues pour modifier le modèle.
 
-Les vues observent le modèle (Observateur) et se redessinent à chaque notification, elles ne modifient jamais le modèle directement.
+Les vues observent le modèle (Observateur) et se redessinent à chaque notification, elles ne modifient jamais le modèle directement. Dataframe sépare déjà les points de référence (lus dans le fichier) des points ajoutés par l'utilisateur, pour qu'un nouveau fichier n'hérite pas des points ajoutés. Le classifieur est caché derrière l'interface Classifier, implémentée par RandomClassifier (classification aléatoire demandée au jalon 1).
+
+```mermaid
+classDiagram
+    direction TB
+    class Observable {
+        <<interface>>
+        +ajouterObservateur(Observateur o)
+        +retirerObservateur(Observateur o)
+        +notifierObservateurs()
+    }
+    class Observateur {
+        <<interface>>
+        +actualiser(Observable source)
+    }
+    class AbstractObservable {
+        <<abstract>>
+        -List~Observateur~ observateurs
+    }
+    class Workspace {
+        -Dataframe dataframe
+        -List~Plot~ plots
+        -Selection selection
+        +remplacerDataframe(Dataframe df)
+        +ajouterPlot() Plot
+    }
+    class Dataframe {
+        -List~String~ nomsAttributs
+        -List~Category~ listCat
+        -List~Point~ points
+        -List~Point~ pointsAjoutes
+        +ajouterPoint(Point p)
+        +createSameCatPoints(List~double[]~ datas, String nomCat)
+        +getPoints() List~Point~
+        +getPointsAjoutes() List~Point~
+    }
+    class Plot {
+        -int xIndex
+        -int yIndex
+        -Dataframe dataframe
+        +setAxes(int x, int y)
+    }
+    class Selection {
+        -Point point
+        +selectionner(Point p)
+        +effacer()
+    }
+    class RawPoint {
+        -double[] values
+    }
+    class Point {
+        -Category category
+        +fromEmptyPoint(Category cat, RawPoint p)$ Point
+    }
+    class Category {
+        -String nom
+        -Color couleur
+    }
+    class Dataloader {
+        +loadFile(File f, String sep) Dataframe
+    }
+    class Classifier {
+        <<interface>>
+        +classify(RawPoint p, Dataframe df) Category
+    }
+    class RandomClassifier {
+        -Random random
+    }
+    class Controleur {
+        -Workspace workspace
+        -Classifier classifier
+        -Dataloader loader
+        +chargerFichier(File f, String sep)
+        +ajouterVue()
+        +changerAxes(Plot plot, int x, int y)
+        +ajouterPoint(double[] values)
+        +selectionnerPoint(Point p)
+    }
+    class FenetrePrincipale {
+        -Workspace workspace
+        -Controleur controleur
+        -List~PlotView~ plotViews
+        -FlowPane zoneVues
+        -ComboBox~Separateur~ choixSeparateur
+        -Button boutonAjouterVue
+        -DetailPoint panneauDetail
+        -AjoutPoint formulaire
+    }
+    class PlotView {
+        -Plot plot
+        -Selection selection
+        -Controleur controleur
+        -Canvas canvas
+        -ComboBox~String~ comboX
+        -ComboBox~String~ comboY
+        -FlowPane legende
+        -boolean synchronisation
+        -double minX, maxX, minY, maxY, etendueX, etendueY
+        +detacher()
+    }
+    class AjoutPoint {
+        -Workspace workspace
+        -Controleur controleur
+        -List~TextField~ champs
+        -GridPane grille
+        -Label messageErreur
+    }
+    class DetailPoint {
+        -Workspace workspace
+    }
+
+    Observable <|.. AbstractObservable
+    AbstractObservable <|-- Workspace
+    AbstractObservable <|-- Dataframe
+    AbstractObservable <|-- Plot
+    AbstractObservable <|-- Selection
+    Workspace *-- Dataframe
+    Workspace *-- "*" Plot
+    Workspace *-- Selection
+    Plot --> Dataframe
+    Dataframe o-- "*" Point
+    Dataframe o-- "*" Category
+    RawPoint <|-- Point
+    Point --> Category
+    Classifier <|.. RandomClassifier
+    Dataloader ..> Dataframe : crée
+    Controleur --> Workspace
+    Controleur --> Classifier
+    Controleur --> Dataloader
+    Observateur <|.. FenetrePrincipale
+    Observateur <|.. PlotView
+    Observateur <|.. AjoutPoint
+    Observateur <|.. DetailPoint
+    FenetrePrincipale *-- "*" PlotView
+    FenetrePrincipale *-- AjoutPoint
+    FenetrePrincipale *-- DetailPoint
+    FenetrePrincipale --> Controleur
+```
 
 ### UML Jalon 2
 
-Ajouts du jalon 2 dans `models` :
+Classes nouvelles ou modifiées au jalon 2 (les autres classes et relations du jalon 1 ne changent pas). Pour FenetrePrincipale, seuls les champs ajoutés sont montrés.
 
-- Interface Classifier (`classify(RawPoint, Dataframe)`), implémentée par RandomClassifier (classifieur du jalon 1) et KnnClassifier. Le contrôleur reçoit un Classifier à sa construction : on change d'algorithme sans toucher au contrôleur (design pattern Stratégie).
-- Interface Distance, implémentée par DistanceEuclidienne et DistanceManhattan, sur le même principe (Stratégie).
+```mermaid
+classDiagram
+    direction TB
+    class Classifier {
+        <<interface>>
+        +classify(RawPoint p, Dataframe df) Category
+    }
+    class KnnClassifier {
+        -int k
+        -Distance distance
+        -boolean normaliser
+    }
+    class Distance {
+        <<interface>>
+        +distance(double[] a, double[] b) double
+    }
+    class JeuReference {
+        <<package-private>>
+        -List~Point~ points
+        -double[][] vecteurs
+        -double[] min
+        -double[] etendue
+        +convertir(double[] valeurs) double[]
+        +voisinsTries(double[] cible, Distance d, int exclu) List~Voisin~
+        +voter(List~Voisin~ tries, int k)$ Category
+    }
+    class OptimiserK {
+        +precisionsParK(Dataframe df, Distance d, boolean normaliser, int kMin, int kMax)$ double[]
+        +meilleurK(Dataframe df, Distance d, boolean normaliser, int kMin, int kMax)$ Resultat
+    }
+    class Resultat {
+        -int k
+        -double precision
+    }
+    class DescripteurColonne {
+        +DescripteurColonne NUMERIQUE$
+        +DescripteurColonne IGNORE$
+        -Type type
+        -List~String~ valeursOrdinales
+        +lire(String texte)$ DescripteurColonne
+        +numeriser(String valeur) double
+    }
+    class Type {
+        <<enumeration>>
+        NUMERIQUE
+        ORDINAL
+        IGNORE
+    }
+    class Dataframe {
+        -List~String~ nomsColonnes
+        -List~DescripteurColonne~ types
+        -List~String~ nomsAttributs
+        -List~Category~ listCat
+        -List~Point~ points
+        -List~Point~ pointsAjoutes
+        +numeriser(String[] valeursReelles) double[]
+        +ajouterReferences(List~RawPoint~ bruts, String nomCat)
+        +reclassifierPointsAjoutes(Classifier c)
+    }
+    class RawPoint {
+        -double[] values
+        -String[] valeursReelles
+    }
+    class ExportResultats {
+        +exporterPointsAjoutes(Dataframe df, File f, String sep)$
+    }
+    class Point {
+        -Category category
+    }
+    class RandomClassifier {
+        -Random random
+    }
+    class Controleur {
+        -Workspace workspace
+        -Classifier classifier
+        -Dataloader loader
+        +ajouterPoint(String[] valeursReelles)
+        +changerKnn(int k, Distance d, boolean normaliser)
+        +reclassifierPointsAjoutes()
+        +robustesse() double
+        +meilleurK(int kMax) Resultat
+        +exporterPointsAjoutes(File f, String sep)
+    }
+    class ParametresKnn {
+        -Label resultat
+        -Button boutonUtiliserK
+        -Spinner~Integer~ choixK
+        +actualiser(Observable source)
+    }
+    class DetailPoint {
+        -Workspace workspace
+        -Dataframe dataframeObserve
+    }
+    class FenetrePrincipale {
+        -Button boutonReclassifier
+        -Button boutonExporter
+    }
+    class Robustesse {
+        -String[] FICHIERS$
+        -int[] K$
+        -int K_MAX$
+        +main(String[] args)$
+    }
+
+    Classifier <|.. RandomClassifier
+    Classifier <|.. KnnClassifier
+    Distance <|.. DistanceEuclidienne
+    Distance <|.. DistanceManhattan
+    KnnClassifier --> Distance
+    KnnClassifier ..> JeuReference : utilise
+    OptimiserK ..> JeuReference : utilise
+    OptimiserK *-- Resultat
+    RawPoint <|-- Point
+    Observateur <|.. DetailPoint
+    FenetrePrincipale *-- ParametresKnn
+    DescripteurColonne *-- Type
+    Dataframe o-- "*" DescripteurColonne
+    Dataloader ..> DescripteurColonne : lit le -desc.csv
+    ExportResultats ..> Dataframe
+    Controleur --> Classifier
+    Controleur ..> OptimiserK
+    Controleur ..> ExportResultats
+    Observateur <|.. ParametresKnn
+    ParametresKnn --> Controleur
+    Robustesse ..> OptimiserK
+    Robustesse ..> Dataloader
+```
+
+Choix d'implémentation :
+
+- KnnClassifier implémente l'interface Classifier qui existait déjà au jalon 1 : le contrôleur reçoit un Classifier à sa construction, donc on est passé de l'aléatoire au k-NN sans changer le reste du code (design pattern Stratégie).
+- Interface Distance, implémentée par DistanceEuclidienne et DistanceManhattan, sur le même principe (Stratégie) : l'IHM choisit la distance, KnnClassifier ne sait pas laquelle il utilise.
 - JeuReference (package-private) : copie des points de référence, normalisation éventuelle, tri des voisins et vote majoritaire. Il est partagé par KnnClassifier et OptimiserK pour ne pas dupliquer le calcul.
 - OptimiserK : calcule la robustesse de chaque k d'un intervalle (`precisionsParK`) et en déduit le meilleur k (`meilleurK`).
-- DescripteurColonne : type d'une colonne (numérique, ordinal, ignoré) lu dans le fichier descripteur, et conversion d'une valeur réelle en nombre.
+- DescripteurColonne : type d'une colonne lu dans le fichier descripteur, et conversion d'une valeur réelle en nombre.
+- ExportResultats : écrit les points ajoutés et leur catégorie dans un CSV (extension "externalisation des résultats").
 - Vue ParametresKnn : réglages du k-NN et calcul de la robustesse. Elle observe le Workspace pour effacer le résultat quand un autre fichier est chargé.
+- Robustesse (package `app`) : scénario console qui affiche les tableaux de robustesse.
 
 Refactoring par rapport au jalon 1 :
 
-- Dataframe sépare maintenant les points de référence (lus dans le fichier) des points ajoutés par l'utilisateur : seuls les points de référence servent au k-NN, donc un point ajouté n'influence pas les classifications suivantes.
-- Le classifieur aléatoire passe derrière l'interface Classifier pour pouvoir être remplacé par le k-NN.
-- Dataframe propose `reclassifierPointsAjoutes(Classifier)` pour reclassifier tous les points ajoutés d'un coup, avec une seule notification des vues.
+- Dataframe connaît maintenant toutes les colonnes et leur type (`nomsColonnes`, `types`), et plus seulement les attributs numériques. La conversion d'une ligne en nombres (`numeriser`) est faite à un seul endroit, utilisé par le chargement du fichier et par l'ajout d'un point, pour que les deux suivent les mêmes règles.
+- RawPoint garde les valeurs réelles en texte à côté des valeurs numériques, parce que le client veut voir et saisir les vraies valeurs (XS, yellow) alors que les distances ont besoin de nombres.
+- Dataloader construit le Dataframe dès l'en-tête (pour connaître les types) au lieu de le créer à la fin de la lecture.
+- Le contrôleur peut remplacer son k-NN (`changerKnn`) ; le classifieur reste immuable, on en crée un nouveau à chaque changement de réglage, puis Dataframe reclassifie tous les points ajoutés (`reclassifierPointsAjoutes`) avec une seule notification des vues.
+- DetailPoint observe aussi le Dataframe, pour afficher la nouvelle catégorie d'un point reclassifié.
 
 ## Evaluation UE2 
 
