@@ -18,6 +18,15 @@ public class KnnClassifier implements Classifier {
         this.normaliser = normaliser;
     }
 
+    public int getK() {
+        return k;
+    }
+
+    /** Même classifieur (distance, normalisation) avec un autre k */
+    public KnnClassifier avecK(int nouveauK) {
+        return new KnnClassifier(nouveauK, distance, normaliser);
+    }
+
     @Override
     public Category classify(RawPoint point, Dataframe dataframe) {
         if (point.getValues().length != dataframe.nbAttributs()) {

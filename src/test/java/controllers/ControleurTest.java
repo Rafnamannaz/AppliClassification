@@ -192,6 +192,25 @@ class ControleurTest {
         assertEquals("x", workspace.getDataframe().getPointsAjoutes().get(1).getCategory().getNom());
     }
 
+    @Test
+    void changerKReclassifieLesPointsAjoutes() throws IOException {
+        Controleur avecKnn = new Controleur(workspace, new KnnClassifier(1, new DistanceEuclidienne(), false), new Dataloader());
+        avecKnn.chargerFichier(fichier("d.csv", "A,B,Cat\n0,0,x\n5,5,y\n6,6,y\n"), ",");
+        avecKnn.ajouterPoint(new double[]{1, 1});
+        Point ajoute = workspace.getDataframe().getPointsAjoutes().get(0);
+        assertEquals("x", ajoute.getCategory().getNom());
+
+        avecKnn.changerK(3);
+
+        assertEquals(3, avecKnn.getK());
+        assertEquals("y", ajoute.getCategory().getNom());
+    }
+
+    @Test
+    void changerKSansKnnEstRefuse() {
+        assertThrows(IllegalStateException.class, () -> controleur.changerK(3));
+    }
+
     // ---------- sélection ----------
 
     @Test

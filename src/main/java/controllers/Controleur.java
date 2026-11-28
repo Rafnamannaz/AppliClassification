@@ -51,6 +51,25 @@ public class Controleur {
         currDataframe().reclassifierPointsAjoutes(classifier);
     }
 
+    public int getK() {
+        return knn().getK();
+    }
+
+    // change k puis reclassifie les points ajoutés s'il y a un jeu chargé
+    public void changerK(int k) {
+        classifier = knn().avecK(k);
+        if (workspace.getDataframe() != null) {
+            reclassifierPointsAjoutes();
+        }
+    }
+
+    private KnnClassifier knn() {
+        if (!(classifier instanceof KnnClassifier knn)) {
+            throw new IllegalStateException("Le classifieur actuel n'est pas un k-NN");
+        }
+        return knn;
+    }
+
     public void selectionnerPoint(Point point) {
         if (point == null) {
             workspace.getSelection().effacer();

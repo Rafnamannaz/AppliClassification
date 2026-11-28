@@ -24,10 +24,11 @@ Jalon 1 :
 
 Jalon 2 :
 
-- Classifieur k-NN (distance euclidienne ou de Manhattan, normalisée ou non) - implémenté - Alexis. Pour l'instant l'application utilise k = 3, distance euclidienne, sans normalisation.
+- Classifieur k-NN (distance euclidienne ou de Manhattan, normalisée ou non) - implémenté - Alexis. Pour l'instant l'application utilise la distance euclidienne, sans normalisation.
 - Recherche du meilleur k par validation croisée (OptimiserK) - implémenté - Alexis
 - Reclassification de tous les points ajoutés (bouton "Reclassifier les points ajoutés") - implémenté - Thomas
-- Choix de k, de la distance et de la normalisation dans l'IHM - à implémenter
+- Choix de k dans l'IHM (k de 1 à 100, 3 par défaut) - implémenté - Thomas. Changer k reclassifie automatiquement les points ajoutés.
+- Choix de la distance et de la normalisation dans l'IHM - à implémenter
 - Lecture du fichier descripteur `-desc` (colonnes numériques, ordinales, ignorées) - à implémenter
 - Affichage des valeurs réelles d'un point et ajout avec ses valeurs réelles - à implémenter (dépend du descripteur)
 - Calcul et affichage de la robustesse - à implémenter dans l'IHM (le calcul existe dans OptimiserK)
