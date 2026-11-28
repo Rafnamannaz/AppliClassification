@@ -15,17 +15,20 @@ import java.util.List;
 /** Affiche tous les attributs et la catégorie du point sélectionné. */
 public class DetailPoint extends VBox implements Observateur {
     private final Workspace workspace;
+    private Dataframe dataframeObserve;
 
     public DetailPoint(Workspace workspace) {
         super(4);
         this.workspace = workspace;
         setPadding(new Insets(8));
+        workspace.ajouterObservateur(this);
         workspace.getSelection().ajouterObservateur(this);
-        actualiser(workspace.getSelection());
+        actualiser(workspace);
     }
 
     @Override
     public void actualiser(Observable source) {
+        suivreDataframe();
         getChildren().clear();
 
         Label titre = new Label("Point sélectionné");
@@ -39,10 +42,13 @@ public class DetailPoint extends VBox implements Observateur {
             return;
         }
 
-        List<String> noms = df.getNomsAttributs();
+        // valeurs réelles si connues (XS, yellow...), sinon valeurs numériques
+        String[] reelles = point.getValeursReelles();
+        List<String> noms = reelles != null ? df.getNomsColonnes() : df.getNomsAttributs();
         double[] valeurs = point.getValues();
         for (int i = 0; i < noms.size(); i++) {
-            getChildren().add(new Label(noms.get(i) + " : " + valeurs[i]));
+            String valeur = reelles != null ? reelles[i] : String.valueOf(valeurs[i]);
+            getChildren().add(new Label(noms.get(i) + " : " + valeur));
         }
 
         Category cat = point.getCategory();
@@ -54,6 +60,21 @@ public class DetailPoint extends VBox implements Observateur {
 
         if (df.getPointsAjoutes().contains(point)) {
             getChildren().add(new Label("Point ajouté (catégorie estimée)"));
+        }
+    }
+
+    // observe le Dataframe courant pour voir les reclassifications, change au chargement d'un fichier
+    private void suivreDataframe() {
+        Dataframe df = workspace.getDataframe();
+        if (df == dataframeObserve) {
+            return;
+        }
+        if (dataframeObserve != null) {
+            dataframeObserve.retirerObservateur(this);
+        }
+        dataframeObserve = df;
+        if (df != null) {
+            df.ajouterObservateur(this);
         }
     }
 }

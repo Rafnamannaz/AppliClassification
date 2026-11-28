@@ -55,6 +55,15 @@
 <noHeaderFiles>true</noHeaderFiles>
 </configuration>
 </execution>
+<execution>
+<!--
+ Scénario console de robustesse : mvn -q javafx:run@robustesse
+-->
+<id>robustesse</id>
+<configuration>
+<mainClass>app.Robustesse</mainClass>
+</configuration>
+</execution>
 </executions>
 </plugin>
 </plugins>
