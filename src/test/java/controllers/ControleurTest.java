@@ -223,6 +223,18 @@ class ControleurTest {
     }
 
     @Test
+    void robustesseUtiliseLesReglagesActuels() throws IOException {
+        Controleur avecKnn = new Controleur(workspace, new KnnClassifier(1, new DistanceEuclidienne(), false), new Dataloader());
+        avecKnn.chargerFichier(fichier("d.csv", DEUX_GROUPES), ",");
+
+        assertEquals(1.0, avecKnn.robustesse(), 1e-12);
+        avecKnn.changerKnn(3, new DistanceEuclidienne(), false);
+        // k = 3 sur 4 points : 1 voisin du groupe pour 2 de l'autre
+        assertEquals(0.0, avecKnn.robustesse(), 1e-12);
+        assertEquals(1, avecKnn.meilleurK(100).getK());
+    }
+
+    @Test
     void changerKnnSansKnnEstRefuse() {
         assertThrows(IllegalStateException.class, () -> controleur.changerKnn(3, new DistanceEuclidienne(), false));
     }

@@ -94,7 +94,7 @@ public final class FenetrePrincipale extends BorderPane implements Observateur {
         ScrollPane defilement = new ScrollPane(zoneVues);
         defilement.setFitToWidth(true);
 
-        VBox colonneDroite = new VBox(12, new ParametresKnn(controleur), formulaire, panneauDetail);
+        VBox colonneDroite = new VBox(12, new ParametresKnn(workspace, controleur), formulaire, panneauDetail);
         colonneDroite.setPadding(new Insets(12));
 
         setTop(barre);

@@ -68,6 +68,19 @@ public class Controleur {
         }
     }
 
+    /** Robustesse du k-NN actuel sur le jeu chargé (part des points bien classés, entre 0 et 1) */
+    public double robustesse() {
+        KnnClassifier knn = getKnn();
+        int k = knn.getK();
+        return OptimiserK.precisionsParK(currDataframe(), knn.getDistance(), knn.isNormaliser(), k, k)[k];
+    }
+
+    /** Meilleur k entre 1 et kMax pour la distance et la normalisation actuelles */
+    public OptimiserK.Resultat meilleurK(int kMax) {
+        KnnClassifier knn = getKnn();
+        return OptimiserK.meilleurK(currDataframe(), knn.getDistance(), knn.isNormaliser(), 1, kMax);
+    }
+
     public KnnClassifier getKnn() {
         if (!(classifier instanceof KnnClassifier knn)) {
             throw new IllegalStateException("Le classifieur actuel n'est pas un k-NN");

@@ -37,6 +37,17 @@ class OptimiserKTest {
     }
 
     @Test
+    void precisionsParKDonneLaRobustesseDeChaqueK() {
+        // k = 5 : chaque point a 2 voisins de son groupe pour 3 de l'autre, il est toujours mal classé
+        double[] p = OptimiserK.precisionsParK(deuxGroupes(), EUCLIDIENNE, false, 1, 5);
+
+        assertEquals(6, p.length);
+        assertEquals(1.0, p[1], 1e-12);
+        assertEquals(1.0, p[4], 1e-12);
+        assertEquals(0.0, p[5], 1e-12);
+    }
+
+    @Test
     void aPrecisionEgaleLePlusPetitKGagne() {
         OptimiserK.Resultat r = OptimiserK.meilleurK(deuxGroupes(), EUCLIDIENNE, false, 2, 4);
 

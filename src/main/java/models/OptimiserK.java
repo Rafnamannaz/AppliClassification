@@ -32,6 +32,22 @@ public final class OptimiserK {
     
     public static Resultat meilleurK(Dataframe df, Distance distance, boolean normaliser,
                                      int kMin, int kMax) {
+        double[] precisions = precisionsParK(df, distance, normaliser, kMin, kMax);
+        int meilleur = kMin;
+        for (int k = kMin + 1; k < precisions.length; k++) {
+            if (precisions[k] > precisions[meilleur]) {
+                meilleur = k;
+            }
+        }
+        return new Resultat(meilleur, precisions[meilleur]);
+    }
+
+    /**
+     * donne la robustesse pour chaque k de [kMin, kMax] (kMax ramené à n-1), méthod part des points de référence
+     * bien classés quand chacun est classé par tous les autres (c'du leave-one-out), indexé par k
+     */
+    public static double[] precisionsParK(Dataframe df, Distance distance, boolean normaliser,
+                                          int kMin, int kMax) {
         JeuReference jeu = new JeuReference(df, normaliser);
         int n = jeu.taille();
         if (n < 2) {
@@ -53,12 +69,10 @@ public final class OptimiserK {
             }
         }
 
-        int meilleur = kMin;
-        for (int k = kMin + 1; k <= kMaxEffectif; k++) {
-            if (corrects[k] > corrects[meilleur]) {
-                meilleur = k;
-            }
+        double[] precisions = new double[kMaxEffectif + 1];
+        for (int k = kMin; k <= kMaxEffectif; k++) {
+            precisions[k] = (double) corrects[k] / n;
         }
-        return new Resultat(meilleur, (double) corrects[meilleur] / n);
+        return precisions;
     }
 }

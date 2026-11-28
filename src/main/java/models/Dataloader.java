@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 
 public class Dataloader {
@@ -42,7 +43,8 @@ public class Dataloader {
                     continue;
                 }
 
-                String[] cells = line.split(sep, -1);
+                // quote : le séparateur est un texte, pas une regex ("|" ou "." cassaient le découpage)
+                String[] cells = line.split(Pattern.quote(sep), -1);
 
                 if (entete == null) { // première ligne -> en-tête
                     if (cells.length < 2) {
@@ -115,7 +117,9 @@ public class Dataloader {
         return new File(f.getParentFile(), base + "-desc" + extension);
     }
 
-    /** Lit les lignes <nomColonne>,<type> ; renvoie une map vide s'il n'y a pas de descripteur */
+    /** lit les lignes <nomColonne>,<type>
+     * renvoie une map vide s'il n'y a pas de descripteur
+     */
     private static Map<String, DescripteurColonne> lireDescripteur(File desc) throws IOException {
         Map<String, DescripteurColonne> types = new LinkedHashMap<>();
         if (!desc.isFile()) {
