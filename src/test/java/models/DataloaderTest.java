@@ -283,4 +283,61 @@ class DataloaderTest {
     void valeursNonFiniesSontRefusees(String valeur) {
         assertThrows(IllegalArgumentException.class, () -> charger("A,Cat\n" + valeur + ",x\n", ","));
     }
+
+    // ---------- descripteur (jalon 2) ----------
+
+    private Dataframe chargerAvecDescripteur(String contenu, String descripteur) throws IOException {
+        Outils.fichier(dossier, "donnees-desc.csv", descripteur);
+        return charger(contenu, ",");
+    }
+
+    @Test
+    void leDescripteurConvertitLesOrdinauxEnRangEtRetireLesColonnesIgnorees() throws IOException {
+        Dataframe df = chargerAvecDescripteur("Taille,Vaccin,Prenom,Cat\n1.5,oui,Ana,x\n2,non,Bob,y\n",
+            "Taille,numérique\nVaccin,ordinal(non;oui)\nPrenom,ignoré\n");
+
+        assertEquals(List.of("Taille", "Vaccin"), df.getNomsAttributs());
+        assertArrayEquals(new double[]{1.5, 1}, valeurs(df, 0));
+        assertArrayEquals(new double[]{2, 0}, valeurs(df, 1));
+    }
+
+    @Test
+    void uneColonneNonDecriteEstIgnoree() throws IOException {
+        Dataframe df = chargerAvecDescripteur("A,B,Open,Cat\n1,2,true,x\n", "A,numérique\nB,numérique\n");
+
+        assertEquals(List.of("A", "B"), df.getNomsAttributs());
+    }
+
+    @Test
+    void uneValeurOrdinaleInconnueEstRefusee() {
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+            () -> chargerAvecDescripteur("A,Size,Cat\n1,XXXL,x\n", "A,numérique\nSize,ordinal(S;M;L)\n"));
+
+        assertTrue(e.getMessage().contains("Ligne 2"), e.getMessage());
+        assertTrue(e.getMessage().contains("Size"), e.getMessage());
+    }
+
+    @Test
+    void unTypeInconnuDansLeDescripteurEstRefuse() {
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+            () -> chargerAvecDescripteur("A,B,Cat\n1,2,x\n", "A,numérique\nB,texte\n"));
+
+        assertTrue(e.getMessage().contains("donnees-desc.csv, ligne 2"), e.getMessage());
+    }
+
+    @Test
+    void uneColonneDecriteAbsenteDuFichierEstRefusee() {
+        assertThrows(IllegalArgumentException.class,
+            () -> chargerAvecDescripteur("A,B,Cat\n1,2,x\n", "A,numérique\nZ,numérique\n"));
+    }
+
+    @Test
+    void chargeLExempleDuJalon2() throws IOException {
+        Dataframe df = loader.loadFile(new File("data/jalon2-example.csv"), ",");
+
+        // Color est ignorée, Size et Open sont ordinales
+        assertEquals(List.of("A", "B", "C", "Size", "Open"), df.getNomsAttributs());
+        assertEquals(150, df.size());
+        assertArrayEquals(new double[]{5, 3.6, 1.4, 0, 1}, valeurs(df, 0));
+    }
 }

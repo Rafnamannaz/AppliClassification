@@ -29,7 +29,8 @@ Jalon 2 :
 - Reclassification de tous les points ajoutés (bouton "Reclassifier les points ajoutés") - implémenté - Thomas
 - Choix de k dans l'IHM (k de 1 à 100, 3 par défaut) - implémenté - Thomas. Changer k reclassifie automatiquement les points ajoutés.
 - Choix de la distance et de la normalisation dans l'IHM - à implémenter
-- Lecture du fichier descripteur `-desc` (colonnes numériques, ordinales, ignorées) - à implémenter
+- Lecture du fichier descripteur `-desc` (colonnes numériques, ordinales, ignorées) - implémenté - Thomas. Une colonne absente du descripteur est ignorée, un fichier sans descripteur est entièrement numérique.
+- Numérisation des données : une valeur ordinale devient son rang, les colonnes ignorées sont exclues des distances - implémenté - Thomas
 - Affichage des valeurs réelles d'un point et ajout avec ses valeurs réelles - à implémenter (dépend du descripteur)
 - Calcul et affichage de la robustesse - à implémenter dans l'IHM (le calcul existe dans OptimiserK)
 
@@ -69,13 +70,21 @@ Format lu par Dataloader :
 
 - la première ligne est l'en-tête (au moins 2 colonnes) ;
 - la dernière colonne est la catégorie, sous forme de texte non vide ;
-- toutes les autres colonnes sont lues en `double` ; une valeur non numérique ou une ligne avec un mauvais nombre de colonnes déclenche un message d'erreur qui donne la ligne ; une valeur NaN ou infinie est refusée par Dataframe.
+- toutes les autres colonnes sont converties en `double` selon leur type ; une valeur incorrecte ou une ligne avec un mauvais nombre de colonnes déclenche un message d'erreur qui donne la ligne ; une valeur NaN ou infinie est refusée par Dataframe.
+
+Types de colonnes (classe DescripteurColonne), lus dans le fichier `<nom>-desc.csv` placé à côté du CSV, une ligne `<nomColonne>,<type>` par colonne :
+
+- `numérique` : nombre entier ou décimal (virgule décimale acceptée) ;
+- `ordinal(v1;v2;...)` : la valeur est remplacée par son rang dans la liste (v1 = 0, v2 = 1...), ce qui garde l'ordre pour les distances. Une valeur hors de la liste est refusée ;
+- `ignoré` : la colonne n'est pas chargée, elle ne compte donc ni dans les distances ni dans les axes du nuage.
+
+La catégorie (dernière colonne) n'a pas besoin d'être décrite. Une colonne non décrite est ignorée, et une colonne décrite mais absente du CSV ou un type inconnu déclenche une erreur. Sans fichier descripteur, toutes les colonnes sont numériques, comme au jalon 1. La normalisation entre 0 et 1 est faite ensuite par le k-NN (voir plus bas).
 
 Les points sont stockés en `double[]` (classes RawPoint et Point). Les catégories sont des objets Category, créés une seule fois par nom (`Dataframe.getOrCreateCategory`).
 
 Pour ajouter un point, seules les valeurs entières et décimales sont acceptées (AjoutPoint), une valeur incompatible affiche un message d'erreur.
 
-Jeux fournis dans `data/` : `jalon1.csv` (4 attributs numériques, 149 points), `resultat.csv` (identifiant et 5 notes, catégorie OUI/NON) et `jalon2-example.csv` avec son descripteur `jalon2-example-desc.csv` (colonnes numériques, ordinale et ignorée), que le Dataloader ne sait pas encore lire.
+Jeux fournis dans `data/` : `jalon1.csv` (4 attributs numériques, 149 points), `resultat.csv` (identifiant et 5 notes, catégorie OUI/NON) et `jalon2-example.csv` avec son descripteur `jalon2-example-desc.csv` (3 colonnes numériques, Size et Open ordinales, Color ignorée, 150 points).
 
 ### Implémentation de k-NN
 
