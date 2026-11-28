@@ -63,7 +63,7 @@ public final class FenetrePrincipale extends BorderPane implements Observateur {
 
         construireInterface();
         workspace.ajouterObservateur(this);
-        actualiser(workspace); 
+        actualiser(workspace);
     }
 
     @Override
@@ -102,7 +102,6 @@ public final class FenetrePrincipale extends BorderPane implements Observateur {
         setRight(colonneDroite);
     }
 
-
     private void reconstruireVues() {
         for (PlotView vue : plotViews) {
             vue.detacher();
@@ -133,13 +132,14 @@ public final class FenetrePrincipale extends BorderPane implements Observateur {
     }
 
     private static void configureFileChooser(final FileChooser fileChooser) {
-        fileChooser.setTitle("View Files");
-        fileChooser.setInitialDirectory(
-                new File(System.getProperty("user.home"))
-        );
+        fileChooser.setTitle("Ouvrir un fichier de données");
+
+        File data = new File("data").getAbsoluteFile();
+        File depart = data.isDirectory() ? data : new File(System.getProperty("user.home"));
+        fileChooser.setInitialDirectory(depart);
+
         fileChooser.getExtensionFilters().addAll(
-                new FileChooser.ExtensionFilter("CSV", "*.csv")
-        );
+                new FileChooser.ExtensionFilter("CSV", "*.csv"));
     }
 
     private void afficherErreur(String titre, String message) {
