@@ -1,46 +1,94 @@
 # Groupe J5
 
-## Membres de projet
-- BLANC Thomas
-- DENUT Alexis
-- CAPPELLE Antoine
+## Membres
+
+- BLANC Thomas : base du projet, modèle de données (Dataframe, Point, RawPoint, Category), chargement des données (Dataloader), lancement, reclassification des points ajoutés
+- DENUT Alexis : modèle MVC, vues (nuage de points, ajout et détail d'un point), classifieur k-NN, distances, OptimiserK, tests
+- CAPPELLE Antoine : sélection du fichier, fenêtre principale, Javadoc, README
 
 ## Evaluation UE1 
+
 ### Fonctionnalités
 
-- File Select - implémenté - Antoine
-- Data Loader - implémenté - Thomas
-- Categories - implémenté - Alexis
-- Datapoint Selector - implémenté - Alexis
-- Separator Options - implémenté - Alexis
-- Add Point - implémenté - Alexis
-- Add View - implémenté - Alexis
-- Error Handling - implémenté - Alexis
+Jalon 1 :
+
+- Sélection du fichier CSV - implémenté - Antoine
+- Chargement des données (Data Loader) - implémenté - Thomas. Dernière colonne = catégorie, les autres colonnes doivent être numériques. Le BOM UTF-8 et les lignes vides sont ignorés, une virgule décimale est acceptée.
+- Catégories - implémenté - Alexis. Une couleur par catégorie, parmi 10 couleurs qui tournent.
+- Choix du séparateur (virgule, point-virgule, tabulation) - implémenté - Alexis
+- Choix des axes d'un nuage de points - implémenté - Alexis
+- Sélection d'un point et affichage de son détail - implémenté - Alexis
+- Ajout d'un point (classifié à l'ajout) - implémenté - Alexis. Seules les valeurs entières ou décimales sont acceptées.
+- Ajout de plusieurs vues sur le même jeu de données - implémenté - Alexis
+- Gestion des erreurs (fichier invalide, valeur incorrecte) - implémenté - Alexis. Un fichier invalide laisse le jeu de données courant intact.
+
+Jalon 2 :
+
+- Classifieur k-NN (distance euclidienne ou de Manhattan, normalisée ou non) - implémenté - Alexis. Pour l'instant l'application utilise k = 3, distance euclidienne, sans normalisation.
+- Recherche du meilleur k par validation croisée (OptimiserK) - implémenté - Alexis
+- Reclassification de tous les points ajoutés (bouton "Reclassifier les points ajoutés") - implémenté - Thomas
+- Choix de k, de la distance et de la normalisation dans l'IHM - à implémenter
+- Lecture du fichier descripteur `-desc` (colonnes numériques, ordinales, ignorées) - à implémenter
+- Affichage des valeurs réelles d'un point et ajout avec ses valeurs réelles - à implémenter (dépend du descripteur)
+- Calcul et affichage de la robustesse - à implémenter dans l'IHM (le calcul existe dans OptimiserK)
 
 ### UML Jalon 1 
 
-L'UML est divisé selon le design pattern MVC (modele vue controleur) imposé par la SAE.
+L'application suit le design pattern MVC (modèle vue contrôleur) imposé par la SAE.
 
-Le package "vue" contient FenetrePrincipale(la fenetre principale), PlotView(affiche un graphe), AjoutPoint(interface d'ajout de points) et DetailPoint(description d'un point sélectionné).
+- Le package `views` contient FenetrePrincipale (la fenêtre principale), PlotView (un nuage de points), AjoutPoint (formulaire d'ajout de points) et DetailPoint (détail du point sélectionné).
+- Le package `models` contient l'interface Observable, l'interface Observateur et la classe abstraite AbstractObservable, qui factorise la liste des observateurs et la notification. Les classes du modèle qui doivent prévenir les vues en héritent : Workspace, Dataframe, Plot et Selection.
+- Les autres classes du modèle : Dataloader (lecture du CSV), Dataframe (attributs, catégories, points de référence et points ajoutés), Category (nom et couleur), RawPoint (valeurs sans catégorie) et Point (RawPoint avec une catégorie), Plot (axes choisis pour une vue), Selection (point sélectionné), Workspace (jeu de données courant, ses vues et la sélection).
+- Le package `controllers` contient Controleur, le seul point d'entrée des vues pour modifier le modèle.
 
-Le package "modele" contient une classe abstraite observable ainsi que les classes observable et observateur pour faciliter l'implementation du MVC.
-Les autres classes servent pour les catégories, charger les données, créer et modifier les graphes, et gerer la sélection des points. 
-
-Le package "controleur" contient le controleur du MVC.
+Les vues observent le modèle (Observateur) et se redessinent à chaque notification, elles ne modifient jamais le modèle directement.
 
 ### UML Jalon 2
--jalon 2-
+
+Ajouts du jalon 2 dans `models` :
+
+- Interface Classifier (`classify(RawPoint, Dataframe)`), implémentée par RandomClassifier (classifieur du jalon 1) et KnnClassifier. Le contrôleur reçoit un Classifier à sa construction : on change d'algorithme sans toucher au contrôleur (design pattern Stratégie).
+- Interface Distance, implémentée par DistanceEuclidienne et DistanceManhattan, sur le même principe (Stratégie).
+- JeuReference (package-private) : copie des points de référence, normalisation éventuelle, tri des voisins et vote majoritaire. Il est partagé par KnnClassifier et OptimiserK pour ne pas dupliquer le calcul.
+- OptimiserK : cherche le meilleur k sur un intervalle et renvoie sa précision.
+
+Refactoring par rapport au jalon 1 :
+
+- Dataframe sépare maintenant les points de référence (lus dans le fichier) des points ajoutés par l'utilisateur : seuls les points de référence servent au k-NN, donc un point ajouté n'influence pas les classifications suivantes.
+- Le classifieur aléatoire passe derrière l'interface Classifier pour pouvoir être remplacé par le k-NN.
+- Dataframe propose `reclassifierPointsAjoutes(Classifier)` pour reclassifier tous les points ajoutés d'un coup, avec une seule notification des vues.
 
 ## Evaluation UE2 
+
 ### Analyse des données
 
-Les données sont chargées depuis le fichier CSV sélectionné depuis le File Select qui l'envoie dans le chargerFichier du controleur qui l'envoie dans le dataloader ce qui renvoie un type dataframe qui sert en suite a créer un nuage de points avec les données.
+Le fichier CSV est choisi par le File Select de FenetrePrincipale, qui le passe à `Controleur.chargerFichier`. Le contrôleur appelle `Dataloader.loadFile`, qui renvoie un Dataframe, puis le place dans le Workspace, ce qui crée un premier nuage de points.
 
-Pour ajouter des données les valeurs autorisées sont les integers et les doubles (une valeur incompatible envoie un messgae d'erreur).
+Format lu par Dataloader :
+
+- la première ligne est l'en-tête (au moins 2 colonnes) ;
+- la dernière colonne est la catégorie, sous forme de texte non vide ;
+- toutes les autres colonnes sont lues en `double` ; une valeur non numérique ou une ligne avec un mauvais nombre de colonnes déclenche un message d'erreur qui donne la ligne ; une valeur NaN ou infinie est refusée par Dataframe.
+
+Les points sont stockés en `double[]` (classes RawPoint et Point). Les catégories sont des objets Category, créés une seule fois par nom (`Dataframe.getOrCreateCategory`).
+
+Pour ajouter un point, seules les valeurs entières et décimales sont acceptées (AjoutPoint), une valeur incompatible affiche un message d'erreur.
+
+Jeux fournis dans `data/` : `jalon1.csv` (4 attributs numériques, 149 points), `resultat.csv` (identifiant et 5 notes, catégorie OUI/NON) et `jalon2-example.csv` avec son descripteur `jalon2-example-desc.csv` (colonnes numériques, ordinale et ignorée), que le Dataloader ne sait pas encore lire.
+
 ### Implémentation de k-NN
 
--jalon 2-
+Classes : KnnClassifier, JeuReference, Distance, DistanceEuclidienne, DistanceManhattan.
+
+- Distances : euclidienne, racine de la somme des (a_i - b_i)², et Manhattan, somme des |a_i - b_i|, calculées sur toutes les colonnes sauf la catégorie.
+- Normalisation (optionnelle) : JeuReference calcule le minimum et l'étendue de chaque colonne sur les points de référence, puis ramène chaque valeur dans [0, 1] avec (v - min) / (max - min). Une colonne constante vaut 0.
+- Classification : on calcule la distance du point à chaque point de référence, on trie les voisins par distance croissante et la catégorie la plus présente parmi les k premiers l'emporte. En cas d'égalité, la catégorie rencontrée en premier (donc la plus proche) gagne. Si k dépasse le nombre de points, on prend tous les points.
+- Optimisation : les vecteurs de référence sont normalisés une seule fois à la construction de JeuReference. Dans OptimiserK, les voisins de chaque point sont triés une seule fois, puis on vote pour chaque k de l'intervalle sur cette même liste.
 
 ### Robustesse de vos modèles
 
--jalon 2-
+Classe : OptimiserK.
+
+Protocole : validation croisée "leave-one-out". Chaque point de référence est classifié avec tous les autres points comme référence (il est exclu de ses propres voisins), puis on compare la catégorie obtenue à sa vraie catégorie. La robustesse est le pourcentage de points bien classifiés. On répète le calcul pour chaque k de l'intervalle demandé et on garde le meilleur.
+
+Le scénario d'exécution qui charge les données et affiche les résultats dans la console, ainsi que les tableaux par k et par distance, restent à faire.
