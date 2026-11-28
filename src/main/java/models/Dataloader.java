@@ -24,10 +24,9 @@ public class Dataloader {
         }
         Map<String, DescripteurColonne> descripteur = lireDescripteur(fichierDescripteur(f));
 
-        Map<String, List<double[]>> parCategorie = new LinkedHashMap<>();
+        Map<String, List<RawPoint>> parCategorie = new LinkedHashMap<>();
         List<String> entete = null;
-        List<DescripteurColonne> types = new ArrayList<>();
-        List<String> nomsAttributs = new ArrayList<>();
+        Dataframe df = null;
         int nbColonnes = 0;
 
         try (BufferedReader br = new BufferedReader(new FileReader(f, StandardCharsets.UTF_8))) {
@@ -61,16 +60,15 @@ public class Dataloader {
                                 "Descripteur : colonne " + nomDecrit + " absente du fichier");
                         }
                     }
-                    for (int i = 0; i < nbColonnes - 1; i++) {
+                    List<String> nomsColonnes = entete.subList(0, nbColonnes - 1);
+                    List<DescripteurColonne> types = new ArrayList<>();
+                    for (String nom : nomsColonnes) {
                         // une colonne non décrite est ignorée, sauf s'il n'y a pas de descripteur
-                        DescripteurColonne type = descripteur.isEmpty()
+                        types.add(descripteur.isEmpty()
                             ? DescripteurColonne.NUMERIQUE
-                            : descripteur.getOrDefault(entete.get(i), DescripteurColonne.IGNORE);
-                        types.add(type);
-                        if (!type.estIgnore()) {
-                            nomsAttributs.add(entete.get(i));
-                        }
+                            : descripteur.getOrDefault(nom, DescripteurColonne.IGNORE));
                     }
+                    df = new Dataframe(nomsColonnes, types);
                     continue;
                 }
 
@@ -79,35 +77,31 @@ public class Dataloader {
                         + cells.length + " colonnes, attendu : " + nbColonnes);
                 }
 
-                double[] values = new double[nomsAttributs.size()];
-                int j = 0;
-                for (int i = 0; i < nbColonnes - 1; i++) {
-                    if (types.get(i).estIgnore()) {
-                        continue;
-                    }
-                    try {
-                        values[j++] = types.get(i).numeriser(cells[i]);
-                    } catch (IllegalArgumentException e) {
-                        throw new IllegalArgumentException("Ligne " + numLigne + ", colonne "
-                            + entete.get(i) + " : " + e.getMessage(), e);
-                    }
+                String[] reelles = new String[nbColonnes - 1];
+                for (int i = 0; i < reelles.length; i++) {
+                    reelles[i] = cells[i].trim();
+                }
+                double[] values;
+                try {
+                    values = df.numeriser(reelles);
+                } catch (IllegalArgumentException e) {
+                    throw new IllegalArgumentException("Ligne " + numLigne + ", " + e.getMessage(), e);
                 }
 
                 String cat = cells[nbColonnes - 1].trim();
                 if (cat.isEmpty()) {
                     throw new IllegalArgumentException("Ligne " + numLigne + " : catégorie vide");
                 }
-                parCategorie.computeIfAbsent(cat, k -> new ArrayList<>()).add(values);
+                parCategorie.computeIfAbsent(cat, k -> new ArrayList<>()).add(new RawPoint(values, reelles));
             }
         }
 
-        if (entete == null || parCategorie.isEmpty()) {
+        if (df == null || parCategorie.isEmpty()) {
             throw new IllegalArgumentException("Fichier sans données");
         }
 
-        Dataframe df = new Dataframe(nomsAttributs);
-        for (Map.Entry<String, List<double[]>> e : parCategorie.entrySet()) {
-            df.createSameCatPoints(e.getValue(), e.getKey());
+        for (Map.Entry<String, List<RawPoint>> e : parCategorie.entrySet()) {
+            df.ajouterReferences(e.getValue(), e.getKey());
         }
         return df;
     }

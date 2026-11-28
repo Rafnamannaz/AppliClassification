@@ -339,5 +339,9 @@ class DataloaderTest {
         assertEquals(List.of("A", "B", "C", "Size", "Open"), df.getNomsAttributs());
         assertEquals(150, df.size());
         assertArrayEquals(new double[]{5, 3.6, 1.4, 0, 1}, valeurs(df, 0));
+        // les valeurs réelles gardent aussi la colonne ignorée
+        assertEquals(List.of("A", "B", "C", "Size", "Color", "Open"), df.getNomsColonnes());
+        assertArrayEquals(new String[]{"5", "3.6", "1.4", "XS", "yellow", "false"},
+            df.getPoints().get(0).getValeursReelles());
     }
 }

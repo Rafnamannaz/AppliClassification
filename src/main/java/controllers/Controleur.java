@@ -41,8 +41,16 @@ public class Controleur {
     }
 
     public void ajouterPoint(double[] values) {
+        ajouterBrut(currDataframe(), new RawPoint(values));
+    }
+
+    /** Ajoute un point saisi avec ses valeurs réelles, une par colonne (ordinales en texte) */
+    public void ajouterPoint(String[] valeursReelles) {
         Dataframe df = currDataframe();
-        RawPoint brut = new RawPoint(values);
+        ajouterBrut(df, new RawPoint(df.numeriser(valeursReelles), valeursReelles));
+    }
+
+    private void ajouterBrut(Dataframe df, RawPoint brut) {
         Category cat = classifier.classify(brut, df);
         df.ajouterPoint(Point.fromEmptyPoint(cat, brut));
     }
@@ -51,19 +59,16 @@ public class Controleur {
         currDataframe().reclassifierPointsAjoutes(classifier);
     }
 
-    public int getK() {
-        return knn().getK();
-    }
-
-    // change k puis reclassifie les points ajoutés s'il y a un jeu chargé
-    public void changerK(int k) {
-        classifier = knn().avecK(k);
+    // remplace les paramètres du k-NN puis reclassifie les points ajoutés s'il y a un jeu chargé
+    public void changerKnn(int k, Distance distance, boolean normaliser) {
+        getKnn(); // refuse si le classifieur actuel n'est pas un k-NN
+        classifier = new KnnClassifier(k, distance, normaliser);
         if (workspace.getDataframe() != null) {
             reclassifierPointsAjoutes();
         }
     }
 
-    private KnnClassifier knn() {
+    public KnnClassifier getKnn() {
         if (!(classifier instanceof KnnClassifier knn)) {
             throw new IllegalStateException("Le classifieur actuel n'est pas un k-NN");
         }

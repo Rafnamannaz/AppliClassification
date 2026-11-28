@@ -8,7 +8,6 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
-import javafx.scene.control.Spinner;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
@@ -86,12 +85,8 @@ public final class FenetrePrincipale extends BorderPane implements Observateur {
         boutonAjouterVue.setOnAction(e -> controleur.ajouterVue());
         boutonReclassifier.setOnAction(e -> controleur.reclassifierPointsAjoutes());
 
-        Spinner<Integer> choixK = new Spinner<>(1, 100, controleur.getK());
-        choixK.setPrefWidth(70);
-        choixK.valueProperty().addListener((obs, ancien, k) -> controleur.changerK(k));
-
         HBox barre = new HBox(12, boutonOuvrir, new Label("Séparateur :"),
-                choixSeparateur, boutonAjouterVue, boutonReclassifier, new Label("k :"), choixK);
+                choixSeparateur, boutonAjouterVue, boutonReclassifier);
         barre.setPadding(new Insets(12));
         barre.setAlignment(Pos.CENTER_LEFT);
 
@@ -99,7 +94,7 @@ public final class FenetrePrincipale extends BorderPane implements Observateur {
         ScrollPane defilement = new ScrollPane(zoneVues);
         defilement.setFitToWidth(true);
 
-        VBox colonneDroite = new VBox(12, formulaire, panneauDetail);
+        VBox colonneDroite = new VBox(12, new ParametresKnn(controleur), formulaire, panneauDetail);
         colonneDroite.setPadding(new Insets(12));
 
         setTop(barre);

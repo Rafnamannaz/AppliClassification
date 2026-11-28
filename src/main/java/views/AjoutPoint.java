@@ -8,6 +8,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 import models.Dataframe;
+import models.DescripteurColonne;
 import models.Observable;
 import models.Observateur;
 import models.Workspace;
@@ -57,10 +58,17 @@ public class AjoutPoint extends VBox implements Observateur {
         if (df == null) {
             return;
         }
-        List<String> noms = df.getNomsAttributs();
+        // un champ par colonne, ignorées comprises : le point est saisi avec ses valeurs réelles
+        List<String> noms = df.getNomsColonnes();
         for (int i = 0; i < noms.size(); i++) {
             TextField champ = new TextField();
-            champ.setOnAction(e -> soumettre()); 
+            DescripteurColonne type = df.getTypes().get(i);
+            if (type.getType() == DescripteurColonne.Type.ORDINAL) {
+                champ.setPromptText(String.join(", ", type.getValeursOrdinales()));
+            } else if (type.estIgnore()) {
+                champ.setPromptText("facultatif");
+            }
+            champ.setOnAction(e -> soumettre());
             champs.add(champ);
             grille.add(new Label(noms.get(i)), 0, i);
             grille.add(champ, 1, i);
@@ -68,16 +76,9 @@ public class AjoutPoint extends VBox implements Observateur {
     }
 
     private void soumettre() {
-        double[] valeurs = new double[champs.size()];
+        String[] valeurs = new String[champs.size()];
         for (int i = 0; i < valeurs.length; i++) {
-            String texte = champs.get(i).getText().trim().replace(',', '.');
-            try {
-                valeurs[i] = Double.parseDouble(texte);
-            } catch (NumberFormatException e) {
-                String nom = workspace.getDataframe().getNomsAttributs().get(i);
-                messageErreur.setText("Valeur invalide pour « " + nom + " »");
-                return;
-            }
+            valeurs[i] = champs.get(i).getText().trim();
         }
         try {
             controleur.ajouterPoint(valeurs);

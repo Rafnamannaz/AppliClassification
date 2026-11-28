@@ -3,6 +3,7 @@ package controllers;
 import models.Category;
 import models.Classifier;
 import models.DistanceEuclidienne;
+import models.DistanceManhattan;
 import models.Dataframe;
 import models.Dataloader;
 import models.KnnClassifier;
@@ -200,15 +201,56 @@ class ControleurTest {
         Point ajoute = workspace.getDataframe().getPointsAjoutes().get(0);
         assertEquals("x", ajoute.getCategory().getNom());
 
-        avecKnn.changerK(3);
+        avecKnn.changerKnn(3, new DistanceEuclidienne(), false);
 
-        assertEquals(3, avecKnn.getK());
+        assertEquals(3, avecKnn.getKnn().getK());
         assertEquals("y", ajoute.getCategory().getNom());
     }
 
     @Test
-    void changerKSansKnnEstRefuse() {
-        assertThrows(IllegalStateException.class, () -> controleur.changerK(3));
+    void activerLaNormalisationReclassifieLesPointsAjoutes() throws IOException {
+        Controleur avecKnn = new Controleur(workspace, new KnnClassifier(1, new DistanceEuclidienne(), false), new Dataloader());
+        avecKnn.chargerFichier(fichier("d.csv", "A,B,Cat\n0,0,x\n100,1,y\n"), ",");
+        avecKnn.ajouterPoint(new double[]{60, 0});
+        Point ajoute = workspace.getDataframe().getPointsAjoutes().get(0);
+        // sans normalisation A domine : (60, 0) est plus près de (100, 1)
+        assertEquals("y", ajoute.getCategory().getNom());
+
+        avecKnn.changerKnn(1, new DistanceManhattan(), true);
+
+        assertTrue(avecKnn.getKnn().isNormaliser());
+        assertEquals("x", ajoute.getCategory().getNom());
+    }
+
+    @Test
+    void changerKnnSansKnnEstRefuse() {
+        assertThrows(IllegalStateException.class, () -> controleur.changerKnn(3, new DistanceEuclidienne(), false));
+    }
+
+    @Test
+    void ajouterPointAvecSesValeursReellesUtiliseLeDescripteur() throws IOException {
+        Controleur avecKnn = new Controleur(workspace, new KnnClassifier(1, new DistanceEuclidienne(), false), new Dataloader());
+        fichier("d-desc.csv", "Taille,numérique\nVaccin,ordinal(non;oui)\nPrenom,ignoré\n");
+        avecKnn.chargerFichier(fichier("d.csv", "Taille,Vaccin,Prenom,Cat\n1,non,Ana,x\n9,oui,Bob,y\n"), ",");
+
+        avecKnn.ajouterPoint(new String[]{"8", "oui", "Zoe"});
+
+        Point ajoute = workspace.getDataframe().getPointsAjoutes().get(0);
+        assertEquals("y", ajoute.getCategory().getNom());
+        assertArrayEquals(new double[]{8, 1}, ajoute.getValues());
+        assertArrayEquals(new String[]{"8", "oui", "Zoe"}, ajoute.getValeursReelles());
+    }
+
+    @Test
+    void ajouterPointAvecUneValeurOrdinaleInconnueEstRefuse() throws IOException {
+        fichier("d-desc.csv", "Taille,numérique\nVaccin,ordinal(non;oui)\n");
+        controleur.chargerFichier(fichier("d.csv", "Taille,Vaccin,Cat\n1,non,x\n"), ",");
+
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+            () -> controleur.ajouterPoint(new String[]{"2", "peut-être"}));
+
+        assertTrue(e.getMessage().contains("Vaccin"), e.getMessage());
+        assertTrue(workspace.getDataframe().getPointsAjoutes().isEmpty());
     }
 
     // ---------- sélection ----------

@@ -22,9 +22,12 @@ public class KnnClassifier implements Classifier {
         return k;
     }
 
-    /** Même classifieur (distance, normalisation) avec un autre k */
-    public KnnClassifier avecK(int nouveauK) {
-        return new KnnClassifier(nouveauK, distance, normaliser);
+    public Distance getDistance() {
+        return distance;
+    }
+
+    public boolean isNormaliser() {
+        return normaliser;
     }
 
     @Override

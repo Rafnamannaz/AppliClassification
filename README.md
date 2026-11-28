@@ -18,20 +18,20 @@ Jalon 1 :
 - Choix du séparateur (virgule, point-virgule, tabulation) - implémenté - Alexis
 - Choix des axes d'un nuage de points - implémenté - Alexis
 - Sélection d'un point et affichage de son détail - implémenté - Alexis
-- Ajout d'un point (classifié à l'ajout) - implémenté - Alexis. Seules les valeurs entières ou décimales sont acceptées.
+- Ajout d'un point (classifié à l'ajout) - implémenté - Alexis
 - Ajout de plusieurs vues sur le même jeu de données - implémenté - Alexis
 - Gestion des erreurs (fichier invalide, valeur incorrecte) - implémenté - Alexis. Un fichier invalide laisse le jeu de données courant intact.
 
 Jalon 2 :
 
-- Classifieur k-NN (distance euclidienne ou de Manhattan, normalisée ou non) - implémenté - Alexis. Pour l'instant l'application utilise la distance euclidienne, sans normalisation.
+- Classifieur k-NN (distance euclidienne ou de Manhattan, normalisée ou non) - implémenté - Alexis
 - Recherche du meilleur k par validation croisée (OptimiserK) - implémenté - Alexis
 - Reclassification de tous les points ajoutés (bouton "Reclassifier les points ajoutés") - implémenté - Thomas
-- Choix de k dans l'IHM (k de 1 à 100, 3 par défaut) - implémenté - Thomas. Changer k reclassifie automatiquement les points ajoutés.
-- Choix de la distance et de la normalisation dans l'IHM - à implémenter
+- Choix de k (1 à 100, 3 par défaut), de la distance et de la normalisation dans l'IHM (panneau "Classification k-NN", classe ParametresKnn) - implémenté - Thomas. Chaque changement reclassifie automatiquement les points ajoutés. Par défaut : distance euclidienne, sans normalisation.
 - Lecture du fichier descripteur `-desc` (colonnes numériques, ordinales, ignorées) - implémenté - Thomas. Une colonne absente du descripteur est ignorée, un fichier sans descripteur est entièrement numérique.
 - Numérisation des données : une valeur ordinale devient son rang, les colonnes ignorées sont exclues des distances - implémenté - Thomas
-- Affichage des valeurs réelles d'un point et ajout avec ses valeurs réelles - à implémenter (dépend du descripteur)
+- Affichage des valeurs réelles d'un point (XS, yellow... et colonnes ignorées comprises) - implémenté - Thomas
+- Ajout d'un point avec ses valeurs réelles (une valeur ordinale se saisit en texte, la liste des valeurs possibles est rappelée dans le champ ; les colonnes ignorées sont facultatives) - implémenté - Thomas
 - Calcul et affichage de la robustesse - à implémenter dans l'IHM (le calcul existe dans OptimiserK)
 
 ### UML Jalon 1 
@@ -76,13 +76,13 @@ Types de colonnes (classe DescripteurColonne), lus dans le fichier `<nom>-desc.c
 
 - `numérique` : nombre entier ou décimal (virgule décimale acceptée) ;
 - `ordinal(v1;v2;...)` : la valeur est remplacée par son rang dans la liste (v1 = 0, v2 = 1...), ce qui garde l'ordre pour les distances. Une valeur hors de la liste est refusée ;
-- `ignoré` : la colonne n'est pas chargée, elle ne compte donc ni dans les distances ni dans les axes du nuage.
+- `ignoré` : la colonne est gardée en texte pour l'affichage, mais elle ne compte ni dans les distances ni dans les axes du nuage.
 
 La catégorie (dernière colonne) n'a pas besoin d'être décrite. Une colonne non décrite est ignorée, et une colonne décrite mais absente du CSV ou un type inconnu déclenche une erreur. Sans fichier descripteur, toutes les colonnes sont numériques, comme au jalon 1. La normalisation entre 0 et 1 est faite ensuite par le k-NN (voir plus bas).
 
 Les points sont stockés en `double[]` (classes RawPoint et Point). Les catégories sont des objets Category, créés une seule fois par nom (`Dataframe.getOrCreateCategory`).
 
-Pour ajouter un point, seules les valeurs entières et décimales sont acceptées (AjoutPoint), une valeur incompatible affiche un message d'erreur.
+Chaque point garde ses valeurs réelles en texte (RawPoint.getValeursReelles), une par colonne, colonnes ignorées comprises : c'est ce qu'affiche DetailPoint. Les calculs utilisent seulement les valeurs numérisées. Pour ajouter un point (AjoutPoint), l'utilisateur saisit les valeurs réelles, qui passent par la même conversion que le fichier (Dataframe.numeriser) ; une valeur incompatible affiche un message d'erreur qui nomme la colonne.
 
 Jeux fournis dans `data/` : `jalon1.csv` (4 attributs numériques, 149 points), `resultat.csv` (identifiant et 5 notes, catégorie OUI/NON) et `jalon2-example.csv` avec son descripteur `jalon2-example-desc.csv` (3 colonnes numériques, Size et Open ordinales, Color ignorée, 150 points).
 

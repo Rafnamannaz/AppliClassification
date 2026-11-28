@@ -42,10 +42,13 @@ public class DetailPoint extends VBox implements Observateur {
             return;
         }
 
-        List<String> noms = df.getNomsAttributs();
+        // valeurs réelles si connues (XS, yellow...), sinon valeurs numériques
+        String[] reelles = point.getValeursReelles();
+        List<String> noms = reelles != null ? df.getNomsColonnes() : df.getNomsAttributs();
         double[] valeurs = point.getValues();
         for (int i = 0; i < noms.size(); i++) {
-            getChildren().add(new Label(noms.get(i) + " : " + valeurs[i]));
+            String valeur = reelles != null ? reelles[i] : String.valueOf(valeurs[i]);
+            getChildren().add(new Label(noms.get(i) + " : " + valeur));
         }
 
         Category cat = point.getCategory();

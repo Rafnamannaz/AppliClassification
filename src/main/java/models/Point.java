@@ -4,7 +4,11 @@ public class Point extends RawPoint {
     private Category category;
 
     public Point(Category cat, double[] values) {
-        super(values);
+        this(cat, values, null);
+    }
+
+    public Point(Category cat, double[] values, String[] valeursReelles) {
+        super(values, valeursReelles);
         this.category = cat;
     }
 
@@ -28,6 +32,6 @@ public class Point extends RawPoint {
      * @return Point
      */
     public static Point fromEmptyPoint(Category cat, RawPoint rawPoint) {
-        return new Point(cat, rawPoint.getValues());
+        return new Point(cat, rawPoint.getValues(), rawPoint.getValeursReelles());
     }
 }

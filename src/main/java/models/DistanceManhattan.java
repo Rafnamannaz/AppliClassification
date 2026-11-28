@@ -11,4 +11,9 @@ public class DistanceManhattan implements Distance {
         }
         return somme;
     }
+
+    @Override
+    public String toString() {
+        return "Manhattan";
+    }
 }
